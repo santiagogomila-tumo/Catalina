@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f50057">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mascota Virtual">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23f50057'/%3E%3Cellipse cx='50' cy='53' rx='33' ry='37' fill='%23ff80ab' stroke='%23fff176' stroke-width='5'/%3E%3Crect x='28' y='34' width='44' height='34' rx='8' fill='%239ead86' stroke='%233e4635' stroke-width='4'/%3E%3Ccircle cx='43' cy='51' r='4' fill='%23232b1c'/%3E%3Ccircle cx='57' cy='51' r='4' fill='%23232b1c'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f50057'/%3E%3Cellipse cx='50' cy='53' rx='33' ry='37' fill='%23ff80ab' stroke='%23fff176' stroke-width='5'/%3E%3Crect x='28' y='34' width='44' height='34' rx='8' fill='%239ead86' stroke='%233e4635' stroke-width='4'/%3E%3Ccircle cx='43' cy='51' r='4' fill='%23232b1c'/%3E%3Ccircle cx='57' cy='51' r='4' fill='%23232b1c'/%3E%3C/svg%3E">
+<title>Mascota Virtual</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;min-height:100vh;min-height:100dvh;overscroll-behavior:none}
+  body{
+    display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px;
+    background:radial-gradient(circle at 50% 35%,rgba(255,248,235,.48),rgba(45,28,16,.58)),repeating-linear-gradient(90deg,#b88655 0,#b88655 38px,#a87646 39px,#c29160 76px);
+    font-family:'Courier New',Courier,monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+  }
+  button{touch-action:manipulation;font-family:'Courier New',Courier,monospace}
+  .llavero{width:34px;height:34px;border:5px solid #cfd8dc;border-radius:50%;margin-bottom:-11px;z-index:1;box-shadow:0 3px 6px rgba(0,0,0,.35)}
+  .argolla{width:14px;height:16px;border:4px solid #90a4ae;border-radius:8px;margin-bottom:-7px;z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+  .tamagotchi{
+    width:392px;height:560px;padding:20px 16px 18px;
+    background:radial-gradient(circle at 30% 22%,#ff80ab,#f50057 68%,#9c0036 100%);
+    border:4px solid #ad003d;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;
+    display:flex;flex-direction:column;align-items:center;
+    box-shadow:0 22px 38px rgba(0,0,0,.45),inset 0 8px 14px rgba(255,255,255,.55),inset 0 -12px 20px rgba(70,0,20,.55)
+  }
+  .cabecera{display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:6px;max-width:100%;width:100%;flex-shrink:0}
+  h1{color:#ffeb3b;text-shadow:2px 2px 0 #880e4f;margin:0 2px;font-size:.86rem;text-transform:uppercase;font-weight:900;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btn-mini{position:relative;background:linear-gradient(180deg,#fff59d,#fdd835);color:#5d1035;border:2px solid #880e4f;border-radius:12px;padding:3px 5px;font:900 .68rem 'Courier New',monospace;cursor:pointer;box-shadow:0 3px 0 #880e4f;white-space:nowrap}
+  .btn-mini:active{transform:translateY(2px);box-shadow:0 1px 0 #880e4f}
+  .btn-mini.urgente{animation:pulso .9s infinite;background:#ff8a80}
+  .marco{background:linear-gradient(180deg,#fff176,#fdd835);padding:8px;border-radius:22px;box-shadow:0 4px 0 #b28900,inset 0 2px 3px rgba(255,255,255,.7);flex-shrink:0;width:280px}
+  .lcd{
+    position:relative;width:100%;height:308px;padding:6px 8px;
+    background:#9ead86;background-image:linear-gradient(rgba(43,51,35,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(43,51,35,.045) 1px,transparent 1px);background-size:4px 4px;
+    border:5px solid #3e4635;border-radius:14px;box-shadow:inset 3px 3px 9px rgba(0,0,0,.4);
+    display:flex;flex-direction:column;justify-content:space-between;text-align:center;overflow:hidden
+  }
+  .fx-layer{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:120;overflow:hidden}
+  .fx-item{position:absolute;font-size:.95rem;animation:caer 2.6s linear forwards}
+  .fx-lluvia{position:absolute;width:1.5px;height:12px;background:rgba(200,232,255,.85);border-radius:2px;animation:lluvia .55s linear forwards;z-index:8;pointer-events:none}
+  .fx-luciernaga{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff59d;box-shadow:0 0 6px #ffeb3b;animation:flotarLuz 2.8s ease-in-out forwards;z-index:8;pointer-events:none}
+  .fx-zzz{position:absolute;font-size:.66rem;font-weight:900;color:#e8eaf6;text-shadow:0 1px 2px #1a237e;pointer-events:none;z-index:88;animation:subirZ 1.8s ease-out forwards}
+  .fx-miga{position:absolute;font-size:.7rem;pointer-events:none;z-index:88;animation:masticarFx .65s ease-out forwards}
+  @keyframes caer{0%{transform:translateY(-14px) rotate(0);opacity:1}100%{transform:translateY(420px) rotate(220deg);opacity:.15}}
+  @keyframes lluvia{0%{transform:translate(0,-12px);opacity:.85}100%{transform:translate(-14px,130px);opacity:.08}}
+  @keyframes flotarLuz{0%,100%{opacity:0;transform:translate(0,0) scale(.6)}50%{opacity:1;transform:translate(8px,-12px) scale(1.2)}}
+  @keyframes subirZ{0%{transform:translate(0,0) scale(.7);opacity:0}25%{opacity:1}100%{transform:translate(10px,-28px) scale(1.18);opacity:0}}
+  @keyframes masticarFx{0%{transform:translate(0,0) scale(.8);opacity:1}100%{transform:translate(var(--dx,6px),12px) scale(.4);opacity:0}}
+  @keyframes pulso{50%{transform:scale(1.08)}}
+  @keyframes girarMovil{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  @keyframes tvParp{0%,100%{opacity:.55}50%{opacity:.88}}
+  @keyframes nubeMueve{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+  @keyframes vaporSube{0%{transform:translateY(0);opacity:.45}100%{transform:translateY(-12px);opacity:0}}
+  @keyframes tambalear{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+  @keyframes aguaCae{50%{transform:scaleX(.85);opacity:.65}}
+  @keyframes subir{to{transform:translateY(-22px) scale(1.15);opacity:0}}
+  .bocadillo{
+    position:absolute;top:5px;left:50%;transform:translateX(-50%) translateY(-4px) scale(.92);
+    background:rgba(35,43,28,.95);color:#e8f5e9;font-size:.58rem;font-weight:bold;padding:3px 9px;border-radius:8px;
+    opacity:0;transition:.18s;pointer-events:none;z-index:140;box-shadow:0 2px 6px rgba(0,0,0,.35);
+    max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .bocadillo.on{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+  .vista{display:flex;flex-direction:column;justify-content:space-between;height:100%;min-height:0;color:#232b1c;position:relative;z-index:2;gap:3px}
+  .oculto{display:none!important}
+
+  /* Contenedor infalible del cuarto: padding-bottom + min-height, SIN transform:scale */
+  .cuarto-shell{
+    position:relative;width:100%;height:0;padding-bottom:50%;min-height:132px;
+    border:2px solid #2b3323;border-radius:10px;overflow:hidden;flex-shrink:0;
+    box-shadow:inset 0 0 14px rgba(0,0,0,.2);touch-action:none;background:#f7eadc
+  }
+  .cuarto{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;cursor:pointer;user-select:none;touch-action:none}
+  .sala-svg{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
+  .luz-haz{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:2;transition:background .6s}
+  .hotspot{position:absolute;z-index:4;cursor:pointer}
+  .caca-prop{position:absolute;font-size:1.05rem;z-index:12;cursor:pointer;animation:pulso 1.4s infinite;filter:drop-shadow(0 2px 1px rgba(0,0,0,.3))}
+
+  /* Actores siempre en porcentaje con z-index >= 20 */
+  .pet-actor{position:absolute;width:26%;height:54%;z-index:30;transition:left .28s cubic-bezier(.42,0,.58,1),top .28s cubic-bezier(.42,0,.58,1);cursor:grab;will-change:left,top}
+  .friend-actor{position:absolute;width:22%;height:46%;z-index:25;transition:left .3s,top .3s;cursor:pointer;will-change:left,top}
+  .huevo-actor{position:absolute;left:42%;top:42%;z-index:40;display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:tambalear 1.15s ease-in-out infinite;filter:drop-shadow(0 4px 2px rgba(0,0,0,.25))}
+  .huevo-tag{background:#fff9c4;color:#232b1c;border:1.5px solid #2b3323;border-radius:5px;padding:0 4px;font-size:.46rem;font-weight:900;white-space:nowrap}
+  .etapa-bebe .cuerpo-anim{transform:scale(.74);transform-origin:center bottom}
+  .etapa-nino .cuerpo-anim{transform:scale(.84);transform-origin:center bottom}
+  .etapa-joven .cuerpo-anim{transform:scale(.93);transform-origin:center bottom}
+  .friend-tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);color:#232b1c;border:1px solid #2b3323;border-radius:5px;padding:0 4px;font-size:.42rem;font-weight:900;white-space:nowrap;z-index:8;pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .friend-tag.fam{background:#fce4ec;border-color:#ad1457;color:#880e4f}
+  .friend-tag.ind{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20}
+  .sombra-pet{position:absolute;left:18%;right:18%;bottom:2%;height:12%;background:radial-gradient(ellipse at center,rgba(25,18,12,.42) 0%,rgba(25,18,12,0) 74%);border-radius:50%;z-index:1;transition:transform .25s,opacity .25s}
+  .cuerpo-anim{position:relative;width:100%;height:100%;transform-origin:center bottom;transition:transform .4s}
+  .pet-visual{position:relative;width:100%;height:100%;transform-origin:center center;animation:respirar 2.6s ease-in-out infinite}
+  .pet-visual.flip{transform:scaleX(-1)}
+  .caminando .pet-visual{animation:pasitos .28s ease-in-out infinite}
+  .masticando .pet-visual{animation:masticar .26s ease-in-out infinite}
+  .durmiendo-actor .pet-visual{animation:respirarSueno 3.4s ease-in-out infinite;transform-origin:center 85%}
+  .saltando .pet-visual{animation:salto .42s cubic-bezier(.3,.9,.4,1)!important}
+  .saltando .sombra-pet{transform:scale(.62);opacity:.45}
+  .caminando .pet-visual.flip{animation:pasitosFlip .28s ease-in-out infinite}
+  .durmiendo-actor .pet-visual.flip{animation:respirarSuenoFlip 3.4s ease-in-out infinite}
+  @keyframes respirar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.032) scaleX(.98)}}
+  @keyframes respirarSueno{0%,100%{transform:scaleY(.92) scaleX(1.06)}50%{transform:scaleY(.97) scaleX(1.02)}}
+  @keyframes pasitos{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+  @keyframes masticar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.93) scaleX(1.05)}}
+  @keyframes salto{40%{transform:translateY(-13px) scaleY(1.06)}75%{transform:translateY(2px) scaleY(.92)}}
+  @keyframes pasitosFlip{0%,100%{transform:scaleX(-1) translateY(0) rotate(-3deg)}50%{transform:scaleX(-1) translateY(-4px) rotate(3deg)}}
+  @keyframes respirarSuenoFlip{0%,100%{transform:scale(-1.06,.92)}50%{transform:scale(-1.02,.97)}}
+  #pet-svg-box,.pet-svg-box,#capa-ropa{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  #pet-svg-box,.pet-svg-box{z-index:2}
+  #capa-ropa{z-index:4;display:block}
+  .cola-anim{transform-origin:78px 86px;animation:colaMueve 1.8s ease-in-out infinite}
+  .durmiendo-actor .cola-anim{animation:none}
+  .orejas-anim{transform-origin:60px 44px;animation:orejaTic 5.5s ease-in-out infinite}
+  @keyframes colaMueve{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(12deg)}}
+  @keyframes orejaTic{0%,92%,100%{transform:rotate(0)}94%{transform:rotate(-4deg)}96%{transform:rotate(3deg)}}
+  .enfermo-anim{animation:temblor .45s infinite}
+  @keyframes temblor{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+  .mosca{position:absolute;width:3px;height:3px;border-radius:50%;background:#111;z-index:13;pointer-events:none;animation:volarMosca 1.8s linear infinite}
+  @keyframes volarMosca{0%{transform:translate(0,0)}25%{transform:translate(8px,-5px)}50%{transform:translate(2px,-9px)}75%{transform:translate(-6px,-4px)}100%{transform:translate(0,0)}}
+  .manta-sueno{position:absolute;left:41%;top:62%;width:27%;height:22%;background:repeating-linear-gradient(45deg,#3f51b5,#3f51b5 6px,#283593 6px,#283593 12px);border:1.5px solid #1a237e;border-left:4px solid #fff;border-radius:5px 9px 9px 5px;z-index:82;pointer-events:none;box-shadow:0 3px 5px rgba(0,0,0,.28)}
+  .noche-filtro{position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 70% 48%,rgba(255,224,130,.08),rgba(10,16,42,.24) 76%);pointer-events:none;z-index:86}
+  .cuarto-top{position:absolute;top:3px;left:4px;right:4px;display:flex;justify-content:space-between;align-items:center;font-size:.47rem;font-weight:900;z-index:100;pointer-events:none;gap:2px}
+  .sala-tag{background:rgba(255,255,255,.92);border:1px solid #2b3323;border-radius:5px;padding:1px 4px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .pet-lejos-bar,.sleep-fam-bar{position:absolute;left:4px;bottom:4px;z-index:100;display:flex;align-items:center;gap:4px;background:rgba(35,43,28,.94);color:#fff8e7;border:1.5px solid rgba(255,255,255,.45);border-radius:7px;padding:3px 6px;font-size:.5rem;font-weight:900;max-width:74%;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .pet-lejos-bar button,.sleep-fam-bar button{all:unset;background:#fdd835;color:#232b1c;padding:2px 6px;border-radius:4px;cursor:pointer;font-weight:900;white-space:nowrap}
+  .pausa-banner{all:unset;display:flex;justify-content:space-between;align-items:center;background:#232b1c;color:#ffeb3b;border:1.5px solid #2b3323;border-radius:6px;padding:3px 7px;font-size:.56rem;font-weight:900;cursor:pointer;flex-shrink:0}
+  .salida{all:unset;position:absolute;z-index:100;background:rgba(35,43,28,.86);color:#f1f8e9;font-size:.48rem;font-weight:900;padding:3px 6px;border-radius:5px;cursor:pointer;border:1px solid rgba(255,255,255,.28)}
+  .salida:hover,.salida:active{background:#111;color:#ffeb3b}
+  .sal-izq{left:2px;top:50%;transform:translateY(-50%)}.sal-der{right:2px;top:50%;transform:translateY(-50%)}.sal-arr{top:20px;left:50%;transform:translateX(-50%)}.sal-aba{bottom:3px;left:50%;transform:translateX(-50%)}
+  .dpad{position:absolute;right:4px;bottom:4px;display:flex;gap:2px;z-index:100}
+  .dpad button{all:unset;width:19px;height:19px;background:rgba(255,255,255,.9);border:1px solid #2b3323;border-radius:4px;font-size:.52rem;font-weight:900;text-align:center;line-height:19px;cursor:pointer}
+  .dpad button:active{background:#2b3323;color:#fff}
+  .corazon-flota{position:absolute;font-size:.9rem;pointer-events:none;z-index:110;animation:subir .7s ease-out forwards}
+
+  .info-panel{display:flex;flex-direction:column;gap:4px;flex:1;justify-content:center;min-height:0}
+  .hud{display:flex;justify-content:space-between;align-items:center;background:rgba(43,51,35,.15);border:1.5px solid #2b3323;border-radius:6px;padding:2px 7px;font-size:.56rem;font-weight:900;flex-shrink:0}
+  .xp-box{width:38px;height:6px;border:1px solid #2b3323;display:inline-block;vertical-align:middle;margin-left:3px;border-radius:2px;overflow:hidden}.xp-fill{height:100%;width:0;background:#2b3323;transition:width .25s}
+  .chip-nombre{all:unset;margin:0 auto;padding:2px 8px;background:rgba(43,51,35,.13);border:1px solid #2b3323;border-radius:7px;font-size:.53rem;font-weight:900;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+  #barras-contenedor{display:flex;flex-direction:column;gap:4px}
+  .stat{text-align:left}.stat-top{display:flex;justify-content:space-between;font-size:.56rem;font-weight:900;text-transform:uppercase}.barra{width:100%;height:6px;background:rgba(43,51,35,.18);border:1.5px solid #2b3323;border-radius:3px;overflow:hidden}.nivel{height:100%;width:100%;background:#2b3323;transition:width .25s}
+  .lcd-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #2b3323;padding-bottom:3px;margin-bottom:3px;flex-shrink:0;gap:4px}.lcd-head span{font-size:.62rem;font-weight:900;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btn-salir{all:unset;background:#2b3323;color:#9ead86;font-size:.54rem;font-weight:bold;padding:3px 6px;border-radius:5px;cursor:pointer;white-space:nowrap;touch-action:manipulation}.btn-salir:disabled{opacity:.5;cursor:not-allowed}.btn-salir:active{filter:brightness(1.2)}
+  .btn-indep{background:#2e7d32!important;color:#fff!important}
+  .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;padding-right:3px;scrollbar-width:thin;scrollbar-color:#2b3323 transparent}
+  .lista{display:flex;flex-direction:column;gap:5px}
+  .item-btn{all:unset;display:flex;justify-content:space-between;align-items:center;background:rgba(43,51,35,.14);border:2px solid #2b3323;border-radius:7px;padding:6px 7px;font-size:.59rem;font-weight:bold;cursor:pointer;flex-shrink:0;gap:5px;touch-action:manipulation}
+  .item-btn:hover,.item-btn.activo,.item-btn:active{background:#2b3323;color:#9ead86}
+  .hijo-card{background:rgba(255,255,255,.32);border:1.5px solid #2b3323;border-radius:7px;padding:5px 6px;font-size:.55rem;font-weight:bold;text-align:left;display:flex;flex-direction:column;gap:4px}
+  .hijo-top{display:flex;justify-content:space-between;align-items:center;gap:3px;flex-wrap:wrap}
+  .hijo-gen{font-size:.48rem;opacity:.9;line-height:1.25}
+  .hijo-acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .edad-bar{width:100%;height:5px;background:rgba(43,51,35,.2);border:1px solid #2b3323;border-radius:3px;overflow:hidden}.edad-fill{height:100%;background:#2e7d32;transition:width .3s}
+  .sec-tit{font-size:.51rem;font-weight:900;text-transform:uppercase;opacity:.85;text-align:left;margin:4px 0 2px}
+  .tag{font-size:.52rem;background:rgba(43,51,35,.15);padding:1px 5px;border-radius:4px;white-space:nowrap}
+  .tabs-ropa{display:flex;gap:3px;margin-bottom:4px;flex-shrink:0}.tab-ropa{all:unset;flex:1;text-align:center;padding:4px 2px;font-size:.53rem;font-weight:900;border:1.5px solid #2b3323;border-radius:5px;background:rgba(43,51,35,.12);cursor:pointer;touch-action:manipulation}.tab-ropa.activo{background:#2b3323;color:#9ead86}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;align-content:start}
+  .card{all:unset;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:5px;background:rgba(43,51,35,.14);border:2px solid #2b3323;border-radius:8px;font-size:.57rem;font-weight:bold;cursor:pointer;text-align:center;touch-action:manipulation}
+  .card:hover,.card.activo,.card:active{background:#2b3323;color:#9ead86}.card-ico{font-size:1.15rem}
+
+  /* Contenedores de avatar con dimensiones fijas explícitas */
+  .mini-avatar{position:relative;width:44px;height:44px;pointer-events:none;flex-shrink:0;margin:0 auto}
+  .nacer-preview{position:relative;width:96px;height:96px;margin:0 auto;background:rgba(255,255,255,.42);border:2px solid #2b3323;border-radius:14px;flex-shrink:0}
+  .mini-edit,.mini-del{all:unset;position:absolute;top:2px;font-size:.6rem;padding:2px 4px;border-radius:4px;background:rgba(43,51,35,.22);cursor:pointer;touch-action:manipulation;z-index:5}.mini-edit{right:2px}.mini-del{left:2px}
+  .fam-box{background:rgba(255,255,255,.35);border:1.5px solid #2b3323;border-radius:7px;padding:5px 7px;margin-bottom:4px;font-size:.56rem;font-weight:bold;text-align:left}
+
+  /* Baño táctil infalible */
+  .bano-shell{position:relative;width:210px;height:122px;margin:0 auto;border:2px solid #2b3323;border-radius:10px;overflow:hidden;touch-action:none;flex-shrink:0;background:linear-gradient(#e0f7fa 58%,#b2ebf2 58%,#80deea 100%)}
+  .bano-box{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;touch-action:none;cursor:grab;box-shadow:inset 0 2px 8px rgba(0,0,0,.12)}
+  .bano-grifo{position:absolute;top:6px;right:14px;width:24px;height:8px;background:#b0bec5;border:1.5px solid #455a64;border-radius:4px}
+  .bano-chorro{position:absolute;top:14px;right:18px;width:12px;height:72px;background:linear-gradient(180deg,rgba(179,229,252,.85),rgba(129,212,250,.2));border-radius:6px;pointer-events:none;opacity:0;transition:opacity .2s}
+  .bano-chorro.on{opacity:1;animation:aguaCae .25s linear infinite}
+  .bano-pet-wrap{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:82px;height:82px;pointer-events:none;z-index:2}
+  .bano-espuma{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:100px;height:54px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:4}
+  .bano-espuma b{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#e1f5fe);border:1px solid rgba(144,202,249,.65)}
+  .tina{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:142px;height:28px;background:linear-gradient(#f5f9fa,#cfd8dc);border:2px solid #2b3323;border-top:3px solid #fff;border-radius:5px 5px 18px 18px;box-shadow:0 2px 4px rgba(0,0,0,.2);z-index:3}
+  .particula{position:absolute;pointer-events:none;font-size:.95rem;animation:subir .55s forwards;z-index:10}
+  .herramientas{display:flex;gap:4px}.tool-btn{all:unset;flex:1;padding:6px 2px;border:2px solid #2b3323;border-radius:7px;font-size:.54rem;font-weight:bold;background:rgba(43,51,35,.14);cursor:pointer;touch-action:manipulation}.tool-btn.activo{background:#2b3323;color:#9ead86}
+
+  #area-juego{position:relative;display:flex;flex-direction:column;justify-content:space-around;align-items:center;flex:1;font-size:.66rem;font-weight:bold;width:100%;min-height:0}
+  .j-top{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 2px;font-size:.64rem;font-weight:900}
+  .pause-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;background:rgba(43,51,35,.12);border:2px dashed #2b3323;border-radius:8px;padding:8px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,210px);aspect-ratio:4/3}.celda{all:unset;border:2px solid #2b3323;border-radius:7px;background:rgba(43,51,35,.12);display:flex;justify-content:center;align-items:center;font-size:1.35rem;cursor:pointer;touch-action:manipulation}
+  .fila{display:flex;gap:7px;justify-content:center;margin:3px 0;width:100%;flex-wrap:wrap}.btn-j{all:unset;min-width:48px;height:42px;padding:0 8px;border:2px solid #2b3323;border-radius:8px;background:rgba(43,51,35,.16);display:flex;justify-content:center;align-items:center;font-size:1.05rem;cursor:pointer;touch-action:manipulation}.btn-j.on,.btn-j:active{background:#2b3323;color:#9ead86}
+  .pista{position:relative;width:100%;max-width:280px;height:112px;border:2px solid #2b3323;border-bottom-width:4px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.15);touch-action:none}.runner{position:absolute;left:8%;bottom:4px;font-size:1.55rem;transition:bottom .14s;line-height:1}.runner.aire{bottom:54px}.obs{position:absolute;bottom:4px;right:-12%;font-size:1.45rem;line-height:1}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,260px);aspect-ratio:2/1}.carta{all:unset;border:2px solid #2b3323;border-radius:6px;background:#2b3323;color:#9ead86;display:flex;justify-content:center;align-items:center;font-size:1.25rem;cursor:pointer;touch-action:manipulation}.carta.abierta{background:rgba(43,51,35,.14);color:#232b1c}
+  .diana-barra{position:relative;width:min(100%,250px);height:30px;border:2px solid #2b3323;border-radius:7px;background:rgba(43,51,35,.14);overflow:hidden;touch-action:none}.diana-zona{position:absolute;left:40%;width:20%;height:100%;background:rgba(43,51,35,.38)}.diana-cursor{position:absolute;top:0;width:4%;height:100%;background:#2b3323}
+  .snake-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(8,1fr);width:min(100%,260px);height:140px;border:2px solid #2b3323;border-radius:6px;background:rgba(43,51,35,.08);touch-action:none}.snk-cell{display:flex;align-items:center;justify-content:center;font-size:.72rem}.snk-body{background:#2b3323;border-radius:2px;margin:1px}.snk-head{background:#1b2215;border-radius:3px}
+  .simon-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:min(100%,180px)}
+  .simon-btn{all:unset;height:50px;border:2.5px solid #2b3323;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.45rem;cursor:pointer;opacity:.72;transition:transform .08s,opacity .08s,filter .08s;touch-action:manipulation}
+  .simon-btn.luz{opacity:1;transform:scale(1.06);filter:brightness(1.3);box-shadow:0 0 12px rgba(255,255,255,.85)}
+  .input-nombre,.sel-fecha{padding:4px 6px;border:2px solid #2b3323;border-radius:6px;background:rgba(255,255,255,.88);font:900 16px 'Courier New',monospace;text-align:center;color:#232b1c;user-select:text;-webkit-user-select:text}.input-nombre{width:min(100%,210px)}
+  .controles{display:flex;justify-content:center;gap:9px;margin-top:10px;width:100%;flex-shrink:0}
+  .controles button{width:49px;height:49px;border-radius:50%;border:3px solid #00838f;background:radial-gradient(circle at 35% 30%,#4dd0e1,#00acc1);color:#00363a;font:bold .52rem/1.05 'Courier New',monospace;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 4px 0 #006064,0 7px 9px rgba(0,0,0,.35);padding:0;touch-action:manipulation}
+  .controles button span{font-size:1rem;margin-bottom:1px}.controles button:active{transform:translateY(3px);box-shadow:0 1px 0 #006064}.bajo{transform:translateY(8px)}.bajo:active{transform:translateY(11px)!important}
+
+  /* Modo teléfono pantalla completa */
+  @media(max-width:520px){
+    body{padding:0;background:radial-gradient(circle at 30% 18%,#ff80ab,#f50057 70%,#9c0036 100%);justify-content:stretch}
+    .llavero,.argolla{display:none}
+    .tamagotchi{width:100%;max-width:480px;height:100vh;height:100dvh;margin:0 auto;border:0;border-radius:0;box-shadow:none;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 12px)}
+    .cabecera{flex-wrap:wrap;gap:5px;margin-bottom:8px}
+    h1{order:-1;width:100%;max-width:none;font-size:1.08rem;text-align:center;margin:0 0 2px}
+    .btn-mini{flex:1;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;font-size:.86rem;border-radius:11px;padding:2px}
+    #btn-pets{flex:1.45;font-size:.66rem}
+    .marco{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;padding:7px;border-radius:20px}
+    .lcd{width:100%;height:100%;flex:1;min-height:0;padding:8px 9px;border-radius:14px}
+    .bocadillo{font-size:.66rem;padding:4px 10px}
+    .pausa-banner{font-size:.68rem;padding:5px 8px}
+    .hud{font-size:.72rem;padding:4px 9px}
+    .xp-box{width:54px;height:8px}
+    .chip-nombre{font-size:.68rem;padding:4px 10px}
+    #barras-contenedor{gap:clamp(6px,1.4vh,12px)}
+    .stat-top{font-size:.7rem}
+    .barra{height:9px}
+    .lcd-head span{font-size:.75rem}
+    .btn-salir{font-size:.68rem;padding:6px 10px}
+    .item-btn{font-size:.74rem;padding:10px 10px}
+    .hijo-card{font-size:.68rem;padding:7px 8px}
+    .hijo-gen{font-size:.58rem}
+    .sec-tit{font-size:.62rem}
+    .tag{font-size:.62rem}
+    .tab-ropa{font-size:.64rem;padding:8px 3px}
+    .card{font-size:.7rem;min-height:68px;padding:7px}
+    .card-ico{font-size:1.45rem}
+    .mini-avatar{width:46px;height:46px}
+    .nacer-preview{width:104px;height:104px}
+    .mini-edit,.mini-del{font-size:.74rem;padding:3px 6px}
+    .fam-box{font-size:.68rem;padding:7px 9px}
+    .tool-btn{font-size:.66rem;padding:10px 3px}
+    .controles{justify-content:space-between;gap:6px;margin-top:10px;padding-bottom:6px}
+    .controles button{width:clamp(52px,16vw,66px);height:clamp(52px,16vw,66px);font-size:.62rem}
+    .controles button span{font-size:1.28rem}
+    .bajo{transform:translateY(4px)}.bajo:active{transform:translateY(7px)!important}
+  }
+</style>
+</head>
+<body>
+<div class="llavero"></div><div class="argolla"></div>
+<div class="tamagotchi">
+  <div class="cabecera">
+    <button id="btn-med" class="btn-mini" aria-label="Farmacia">💊</button>
+    <button id="btn-fiesta" class="btn-mini" aria-label="Fiestas">🎉</button>
+    <button id="btn-familia" class="btn-mini" aria-label="Familia">💕</button>
+    <button id="btn-amigos" class="btn-mini" aria-label="Amigos">👯</button>
+    <button id="btn-casa" class="btn-mini" aria-label="Casa">🏠</button>
+    <h1 id="titulo-carcasa">Milo</h1>
+    <button id="btn-sonido" class="btn-mini" aria-label="Sonido" onclick="toggleSonido()">🔊</button>
+    <button id="btn-pets" class="btn-mini" aria-label="Mascotas">🐱⇄🐾</button>
+  </div>
+
+  <div class="marco"><div class="lcd">
+    <div id="fx-layer" class="fx-layer"></div>
+    <div id="bocadillo" class="bocadillo">¡Hola!</div>
+
+    <!-- Vista Principal -->
+    <div id="v-main" class="vista">
+      <div id="cuarto-shell" class="cuarto-shell">
+        <div id="cuarto" class="cuarto">
+          <svg id="sala-svg" class="sala-svg" viewBox="0 0 226 110" preserveAspectRatio="none"></svg>
+          <div id="luz-haz" class="luz-haz"></div>
+          <div class="cuarto-top">
+            <span id="estado-ico" class="sala-tag">😊</span>
+            <span id="sala-nombre" class="sala-tag">🏠 Mi Casa</span>
+            <span id="clima-tag" class="sala-tag">☀️ 14:00</span>
+          </div>
+          <div id="cuarto-hotspots"></div>
+          <div id="familia-layer"></div>
+          <div id="amigos-layer"></div>
+          <div id="huevo-actor" class="huevo-actor oculto" onclick="event.stopPropagation();tocarHuevo()">
+            <div id="huevo-tag" class="huevo-tag">🥚 0/5</div>
+            <div style="font-size:1.5rem">🥚</div>
+          </div>
+          <div id="pet-actor" class="pet-actor" style="left:36%;top:36%">
+            <div class="sombra-pet"></div>
+            <div id="cuerpo-anim" class="cuerpo-anim">
+              <div id="pet-visual" class="pet-visual">
+                <div id="pet-svg-box"></div>
+                <svg id="capa-ropa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" preserveAspectRatio="xMidYMax meet"></svg>
+              </div>
+            </div>
+            <div id="pet-fx"></div>
+          </div>
+          <div id="manta-sueno" class="manta-sueno oculto"></div>
+          <div id="noche-filtro" class="noche-filtro oculto"></div>
+          <div id="sleep-fam-bar" class="sleep-fam-bar oculto" onclick="event.stopPropagation()">
+            <span>💤 Familia:</span>
+            <button id="btn-fam-sleep-modo" onclick="toggleFamiliaDuermen()">Todos</button>
+          </div>
+          <div id="pet-lejos-bar" class="pet-lejos-bar oculto" onclick="event.stopPropagation()">
+            <span id="pet-lejos-txt" style="cursor:pointer" onclick="llamarPetAqui()">📍 Milo en Mi Casa</span>
+            <button onclick="llamarPetAqui()">📣 Llamar</button>
+          </div>
+          <button id="sal-izq" class="salida sal-izq" onclick="event.stopPropagation();cambiarSala('izq')"></button>
+          <button id="sal-der" class="salida sal-der" onclick="event.stopPropagation();cambiarSala('der')"></button>
+          <button id="sal-arr" class="salida sal-arr" onclick="event.stopPropagation();cambiarSala('arr')"></button>
+          <button id="sal-aba" class="salida sal-aba" onclick="event.stopPropagation();cambiarSala('aba')"></button>
+          <div class="dpad" onclick="event.stopPropagation()">
+            <button onclick="moverPaso(-8,0)" aria-label="Izquierda">◀</button>
+            <button onclick="moverPaso(0,-5)" aria-label="Arriba">▲</button>
+            <button onclick="moverPaso(0,5)" aria-label="Abajo">▼</button>
+            <button onclick="moverPaso(8,0)" aria-label="Derecha">▶</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="banner-pausa" class="pausa-banner oculto" onclick="despertarAhora()">
+        <span id="banner-pausa-txt">💤 Durmiendo</span><span>☀️ Despertar</span>
+      </button>
+
+      <div class="info-panel">
+        <div class="hud">
+          <span><b id="hud-nv">⭐Nv.1</b><span class="xp-box"><span id="hud-xp" class="xp-fill"></span></span></span>
+          <span id="hud-coins">🪙 60</span>
+        </div>
+        <button id="chip-nombre" class="chip-nombre">🐱 Milo · 🎂 8 Ago</button>
+        <div id="barras-contenedor"></div>
+      </div>
+    </div>
+
+    <!-- Familia -->
+    <div id="v-familia" class="vista oculto">
+      <div class="lcd-head"><span id="familia-head">💕 Familia</span><button class="btn-salir" onclick="irA('v-main')">Listo</button></div>
+      <div id="familia-contenido" class="scroll"></div>
+    </div>
+
+    <!-- Nacimiento -->
+    <div id="v-nacer" class="vista oculto">
+      <div class="lcd-head"><span>🍼 ¡Nació un Bebé!</span><button class="btn-salir" onclick="nacerBebe(true)">Listo</button></div>
+      <div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:6px">
+        <div id="nacer-ico" class="nacer-preview"></div>
+        <div id="nacer-txt" style="font-size:.64rem;font-weight:bold;line-height:1.25"></div>
+        <div id="nacer-gen" style="font-size:.54rem;background:rgba(255,255,255,.42);border:1px solid #2b3323;border-radius:6px;padding:4px 6px;max-width:100%"></div>
+        <input id="nacer-nombre" class="input-nombre" maxlength="12" placeholder="Nombre del bebé">
+        <button class="btn-j on" style="width:min(100%,220px);height:40px;font-size:.7rem" onclick="nacerBebe(false)">💖 Dar la bienvenida</button>
+      </div>
+    </div>
+
+    <!-- Mudanza -->
+    <div id="v-mudanza" class="vista oculto">
+      <div class="lcd-head"><span>🚚 ¡Se independiza!</span><button class="btn-salir" onclick="irA('v-familia')">Cancelar</button></div>
+      <div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:4px 0">
+        <div style="font-size:1.8rem">🧳🏡✨</div>
+        <div id="mudanza-txt" style="font-size:.64rem;font-weight:bold"></div>
+        <div style="font-size:.56rem;font-weight:900">Elige el estilo de su nueva casa:</div>
+        <div id="mudanza-estilos" class="grid-2" style="width:100%"></div>
+        <button class="btn-j on" style="width:100%;height:40px;font-size:.66rem" onclick="confirmarIndependizarse()">🏡 Mudarse (+20🪙 regalo)</button>
+      </div>
+    </div>
+
+    <!-- Amigos -->
+    <div id="v-amigos" class="vista oculto">
+      <div class="lcd-head"><span id="amigos-head">👯 Amigos</span><button class="btn-salir" onclick="irA('v-main')">Listo</button></div>
+      <div id="grid-amigos" class="grid-2 scroll"></div>
+    </div>
+
+    <!-- Casa -->
+    <div id="v-casa" class="vista oculto">
+      <div class="lcd-head"><span id="casa-head">🏠 Casa</span><button class="btn-salir" onclick="irA('v-main')">Listo</button></div>
+      <div class="tabs-ropa">
+        <button class="tab-ropa activo" data-cat="pared" onclick="cambiarCatCasa('pared')">🎨Pared</button>
+        <button class="tab-ropa" data-cat="piso" onclick="cambiarCatCasa('piso')">🪵Piso</button>
+        <button class="tab-ropa" data-cat="cama" onclick="cambiarCatCasa('cama')">🛏️Cama</button>
+        <button class="tab-ropa" data-cat="deco" onclick="cambiarCatCasa('deco')">🪴Adorno</button>
+      </div>
+      <div id="grid-casa" class="grid-2 scroll"></div>
+    </div>
+
+    <!-- Comida -->
+    <div id="v-comida" class="vista oculto">
+      <div class="lcd-head"><span>🍽️ Comida</span><button class="btn-salir" onclick="irA('v-main')">Salir</button></div>
+      <div id="lista-comida" class="lista scroll"></div>
+    </div>
+
+    <!-- Armario -->
+    <div id="v-ropa" class="vista oculto">
+      <div class="lcd-head"><span>👕 Armario</span><button class="btn-salir" onclick="irA('v-main')">Listo</button></div>
+      <div class="tabs-ropa">
+        <button class="tab-ropa activo" data-cat="cabeza" onclick="cambiarCatRopa('cabeza')">👑Cabeza</button>
+        <button class="tab-ropa" data-cat="cara" onclick="cambiarCatRopa('cara')">😎Cara</button>
+        <button class="tab-ropa" data-cat="cuerpo" onclick="cambiarCatRopa('cuerpo')">👕Cuerpo</button>
+        <button class="tab-ropa" onclick="quitarTodaRopa()">🧹Quitar</button>
+      </div>
+      <div id="grid-ropa" class="grid-2 scroll"></div>
+    </div>
+
+    <!-- Arcade -->
+    <div id="v-juegos" class="vista oculto">
+      <div class="lcd-head">
+        <span id="juegos-head">🎮 Arcade</span>
+        <div style="display:flex;gap:4px">
+          <button id="btn-pausa-top" class="btn-salir oculto" onclick="togglePausaJuego()">⏸️ Pausa</button>
+          <button class="btn-salir" onclick="salirDeJuegos()">Salir</button>
+        </div>
+      </div>
+      <div id="menu-juegos" class="grid-2 scroll"></div>
+      <div id="area-juego" class="oculto"></div>
+    </div>
+
+    <!-- Baño -->
+    <div id="v-bano" class="vista oculto">
+      <div class="lcd-head"><span>🛁 Baño</span><button class="btn-salir" onclick="irA('v-main')">Salir</button></div>
+      <div id="bano-txt" style="font-size:.7rem;font-weight:bold">1/4 Jabón (0%)</div>
+      <div id="bano-shell" class="bano-shell">
+        <div id="bano-box" class="bano-box">
+          <div class="bano-grifo"></div>
+          <div id="bano-chorro" class="bano-chorro"></div>
+          <div id="bano-pet-wrap" class="bano-pet-wrap"></div>
+          <div id="bano-espuma" class="bano-espuma">
+            <b style="left:8px;top:12px;width:22px;height:22px"></b>
+            <b style="left:24px;top:2px;width:26px;height:26px"></b>
+            <b style="left:46px;top:10px;width:24px;height:24px"></b>
+            <b style="left:66px;top:18px;width:20px;height:20px"></b>
+            <b style="left:20px;top:24px;width:20px;height:20px"></b>
+            <b style="left:42px;top:26px;width:22px;height:22px"></b>
+          </div>
+          <div class="tina"></div>
+        </div>
+      </div>
+      <div class="barra"><div id="bano-bar" class="nivel" style="width:0%"></div></div>
+      <div style="font-size:.56rem;opacity:.85">Desliza el dedo sobre la mascota</div>
+      <div class="herramientas">
+        <button class="tool-btn activo" data-t="jabon">🧼Jabón</button>
+        <button class="tool-btn" data-t="ducha">🚿Ducha</button>
+        <button class="tool-btn" data-t="toalla">🧣Secar</button>
+        <button class="tool-btn" data-t="peinar">🪮Peinar</button>
+      </div>
+    </div>
+
+    <!-- Mascotas -->
+    <div id="v-pets" class="vista oculto">
+      <div class="lcd-head"><span id="pets-head">🐾 Mascotas</span><button class="btn-salir" onclick="irA('v-main')">Salir</button></div>
+      <div id="grid-pets" class="grid-2 scroll"></div>
+    </div>
+
+    <!-- Adoptar nuevo -->
+    <div id="v-nuevo" class="vista oculto">
+      <div class="lcd-head"><span>➕ Nuevo</span><button class="btn-salir" onclick="irA('v-pets')">Volver</button></div>
+      <div id="grid-especies" class="grid-2 scroll" style="margin-bottom:4px"></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0">
+        <input id="nuevo-nombre" class="input-nombre" maxlength="12" placeholder="Nombre">
+        <div style="display:flex;gap:4px;font-size:.66rem;font-weight:bold;align-items:center">
+          <span>🎂</span><select id="nuevo-dia" class="sel-fecha"></select><select id="nuevo-mes" class="sel-fecha"></select>
+        </div>
+        <button class="btn-j on" style="width:min(100%,210px);height:38px;font-size:.7rem" onclick="crearNuevoPet()">✅ Adoptar</button>
+      </div>
+    </div>
+
+    <!-- Borrar -->
+    <div id="v-borrar" class="vista oculto">
+      <div class="lcd-head"><span>🗑️ Eliminar</span><button class="btn-salir" onclick="irA('v-pets')">Cancelar</button></div>
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:space-around;flex:1">
+        <div id="borrar-ico" style="font-size:2.4rem">🐱</div>
+        <div id="borrar-txt" style="font-size:.7rem;font-weight:bold"></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn-j" style="width:94px;height:40px;font-size:.7rem" onclick="irA('v-pets')">No</button>
+          <button class="btn-j on" style="width:110px;height:40px;font-size:.7rem;background:#8e1919;color:#fff" onclick="confirmarBorrarPet()">Sí, borrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Farmacia -->
+    <div id="v-med" class="vista oculto">
+      <div class="lcd-head"><span id="med-head">🏥 Farmacia</span><button class="btn-salir" onclick="irA('v-main')">Salir</button></div>
+      <div id="med-diag" style="font-size:.64rem;font-weight:bold;padding:6px;border:1.5px solid #2b3323;border-radius:6px;margin-bottom:4px"></div>
+      <div class="lista scroll">
+        <button class="item-btn" onclick="curar(15)"><span>💊 Jarabe Total</span><span class="tag">15🪙</span></button>
+        <button class="item-btn" onclick="curar(25)"><span>💉 Súper Vitamina</span><span class="tag">25🪙</span></button>
+        <button class="item-btn" onclick="curar(0)"><span>🩺 Revisión</span><span class="tag">Gratis</span></button>
+      </div>
+    </div>
+
+    <!-- Celebraciones -->
+    <div id="v-fiesta" class="vista oculto">
+      <div class="lcd-head"><span>🎉 Celebraciones</span><button class="btn-salir" onclick="irA('v-main')">Salir</button></div>
+      <div id="fiesta-hoy" style="font-size:.62rem;font-weight:900;background:rgba(43,51,35,.15);padding:5px;border-radius:5px;margin-bottom:4px"></div>
+      <div class="grid-2 scroll">
+        <button class="card" onclick="celebrar('cumple')"><span class="card-ico">🎂</span><span>Cumpleaños</span></button>
+        <button class="card" onclick="celebrar('navidad')"><span class="card-ico">🎄</span><span>Navidad</span></button>
+        <button class="card" onclick="celebrar('anonuevo')"><span class="card-ico">🎆</span><span>Año Nuevo</span></button>
+        <button class="card" onclick="celebrar(null)"><span class="card-ico">🧹</span><span>Normal</span></button>
+      </div>
+    </div>
+
+    <!-- Renombrar -->
+    <div id="v-nombre" class="vista oculto">
+      <div class="lcd-head"><span>✏️ Nombre y Cumple</span><button class="btn-salir" onclick="irA('v-main')">Salir</button></div>
+      <div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:8px">
+        <div id="edit-info" style="font-size:.64rem;font-weight:bold"></div>
+        <input id="input-nombre" class="input-nombre" maxlength="12">
+        <div style="display:flex;gap:6px;font-size:.66rem;font-weight:bold;align-items:center">
+          <span>🎂</span><select id="sel-dia" class="sel-fecha"></select><select id="sel-mes" class="sel-fecha"></select>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-j" style="font-size:.66rem;height:38px" onclick="resetNombre()">↺ Original</button>
+          <button class="btn-j on" style="font-size:.66rem;height:38px" onclick="guardarNombre()">✅ Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="controles">
+    <button onclick="irA('v-comida')"><span id="ico-comer">🐟</span>Comer</button>
+    <button class="bajo" onclick="abrirJuegos()"><span id="ico-jugar">🧶</span>Jugar</button>
+    <button onclick="abrirRopa()"><span>👕</span>Ropa</button>
+    <button class="bajo" onclick="abrirBano()"><span>🧼</span>Bañar</button>
+    <button onclick="iniciarSueno()"><span>💤</span>Dormir</button>
+  </div>
+</div>
+
+<script>
+// ======================================================
+// ALMACENAMIENTO SEGURO (CON RESPALDO EN MEMORIA)
+// ======================================================
+const SAVE_KEY = 'mascota_virtual_v5';
+const SND_KEY = 'mascota_virtual_v5_snd';
+const memStore = {};
+function safeGet(k){
+  try {
+    const v = window.localStorage.getItem(k);
+    return v !== null ? v : (k in memStore ? memStore[k] : null);
+  } catch(e) {
+    return (k in memStore ? memStore[k] : null);
+  }
+}
+function safeSet(k, v){
+  memStore[k] = String(v);
+  try { window.localStorage.setItem(k, String(v)); } catch(e) {}
+}
+
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const CLIMAS = ['sol','nube','lluvia'];
+const EDAD_ADULTO = 12;
+let climaActual = 'sol';
+let sonidoOn = safeGet(SND_KEY) !== '0';
+let salaActual = 'habitacion';
+let vistaActual = 'v-main';
+let avisoTimer = null;
+let audioCtx = null;
+let suenoTimer = null;
+
+document.getElementById('btn-sonido').innerText = sonidoOn ? '🔊' : '🔇';
+
+function ensureAudio(){
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch(e) {}
+}
+window.addEventListener('pointerdown', ensureAudio, { once: true, passive: true });
+function beep(freq = 560, dur = 0.08, type = 'square', vol = 0.05){
+  if (!sonidoOn) return;
+  try {
+    ensureAudio();
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+function vibrar(ms = 14){ try { if (navigator.vibrate) navigator.vibrate(ms); } catch(e) {} }
+function toggleSonido(){
+  sonidoOn = !sonidoOn;
+  safeSet(SND_KEY, sonidoOn ? '1' : '0');
+  document.getElementById('btn-sonido').innerText = sonidoOn ? '🔊' : '🔇';
+  vibrar(12);
+  if (sonidoOn) beep(720, 0.08);
+  aviso(sonidoOn ? '🔊 Sonido activado' : '🔇 Silenciado');
+}
+
+// ======================================================
+// CATÁLOGOS: 12 ESPECIES, VECINOS, COMIDAS, ROPA, CASA
+// ======================================================
+const ESPECIES = {
+  gato:      { n:'Gato',      ico:'🐱', comer:'🐟', jugar:'🧶', color:'#f5a65b', panza:'#ffe8c8', oreja:'#f08c42', nariz:'#ff758f', ojo:'#222222', mejilla:'#ff9eb5', marcas:['bigotes'] },
+  perro:     { n:'Perro',     ico:'🐶', comer:'🦴', jugar:'🎾', color:'#d7a06d', panza:'#f7e4c8', oreja:'#8d5524', nariz:'#3e2723', ojo:'#222222', mejilla:'#ffab91', marcas:[] },
+  conejo:    { n:'Conejo',    ico:'🐰', comer:'🥕', jugar:'⚽', color:'#f2eef0', panza:'#ffffff', oreja:'#f48fb1', nariz:'#ff80ab', ojo:'#33242b', mejilla:'#ff80ab', marcas:[] },
+  hamster:   { n:'Hámster',   ico:'🐹', comer:'🌻', jugar:'🎡', color:'#f4c67c', panza:'#fff3d6', oreja:'#d99b52', nariz:'#ff8a80', ojo:'#1d1d1d', mejilla:'#ff9aa2', marcas:['bigotes'] },
+  zorro:     { n:'Zorro',     ico:'🦊', comer:'🍗', jugar:'🪁', color:'#eb6e34', panza:'#fff0df', oreja:'#bf4315', nariz:'#2b2b2b', ojo:'#222222', mejilla:'#ffab91', marcas:[] },
+  panda:     { n:'Panda',     ico:'🐼', comer:'🎋', jugar:'🏀', color:'#f2f5f2', panza:'#ffffff', oreja:'#2b2f2c', nariz:'#212121', ojo:'#111111', mejilla:'#f48fb1', marcas:['panda'] },
+  koala:     { n:'Koala',     ico:'🐨', comer:'🌿', jugar:'🎈', color:'#9ea7ad', panza:'#eef1f3', oreja:'#6c757d', nariz:'#263238', ojo:'#1d1d1d', mejilla:'#f8bbd0', marcas:[] },
+  tigre:     { n:'Tigre',     ico:'🐯', comer:'🥩', jugar:'⚽', color:'#f79b3c', panza:'#fff2dc', oreja:'#d9731e', nariz:'#3e2723', ojo:'#1b1b1b', mejilla:'#ffab91', marcas:['tigre'] },
+  oso:       { n:'Oso',       ico:'🐻', comer:'🍯', jugar:'🧸', color:'#a66f46', panza:'#e8c9a8', oreja:'#734525', nariz:'#3e2723', ojo:'#1d1d1d', mejilla:'#f4a7a7', marcas:[] },
+  cerdito:   { n:'Cerdito',   ico:'🐷', comer:'🍎', jugar:'🎈', color:'#f9b4c4', panza:'#ffe0e7', oreja:'#e57399', nariz:'#f06292', ojo:'#222222', mejilla:'#ff80ab', marcas:[] },
+  pinguino:  { n:'Pingüino',  ico:'🐧', comer:'🐟', jugar:'🛷', color:'#37474f', panza:'#f7fafc', oreja:'#263238', nariz:'#ffb300', ojo:'#111111', mejilla:'#ffab91', marcas:['pinguino'] },
+  unicornio: { n:'Unicornio', ico:'🦄', comer:'🧁', jugar:'🌈', color:'#f5ecfa', panza:'#ffffff', oreja:'#f48fb1', nariz:'#f06292', ojo:'#4a148c', mejilla:'#ff80ab', marcas:['cuerno'] }
+};
+
+const VECINOS_NPC = [
+  { id:'npc_lola',     nombre:'Lola',     especie:'koala',     edad:14, color:'#9ea7ad', panza:'#eef1f3', oreja:'#6c757d', nariz:'#263238', ojo:'#1d1d1d', mejilla:'#f8bbd0' },
+  { id:'npc_rayitas',  nombre:'Rayitas',  especie:'tigre',     edad:15, color:'#f79b3c', panza:'#fff2dc', oreja:'#d9731e', nariz:'#3e2723', ojo:'#1b1b1b', mejilla:'#ffab91' },
+  { id:'npc_estrella', nombre:'Estrella', especie:'unicornio', edad:14, color:'#f5ecfa', panza:'#ffffff', oreja:'#ce93d8', nariz:'#f06292', ojo:'#4a148c', mejilla:'#ff80ab' },
+  { id:'npc_pipo',     nombre:'Pipo',     especie:'pinguino',  edad:13, color:'#37474f', panza:'#f7fafc', oreja:'#263238', nariz:'#ffb300', ojo:'#111111', mejilla:'#ffab91' }
+];
+
+const COMIDAS = [
+  { id:'manzana',  n:'Manzana',     ico:'🍎', cost:0,  hambre:14, fel:4,  eng:4,  salud:2 },
+  { id:'agua',     n:'Leche/Agua',  ico:'🥛', cost:0,  hambre:10, fel:4,  eng:8,  salud:2 },
+  { id:'sopa',     n:'Sopita tibia',ico:'🍲', cost:6,  hambre:22, fel:6,  eng:10, salud:5 },
+  { id:'ensalada', n:'Ensalada',    ico:'🥗', cost:8,  hambre:20, fel:5,  eng:8,  salud:8 },
+  { id:'pizza',    n:'Pizza',       ico:'🍕', cost:10, hambre:30, fel:14, eng:6,  salud:-2 },
+  { id:'sushi',    n:'Sushi Deluxe',ico:'🍣', cost:14, hambre:32, fel:18, eng:12, salud:4 },
+  { id:'torta',    n:'Pastelillo',  ico:'🧁', cost:12, hambre:18, fel:24, eng:8,  salud:-3 },
+  { id:'ramen',    n:'Ramen Real',  ico:'🍜', cost:18, hambre:40, fel:22, eng:18, salud:6 }
+];
+
+const ROPA = {
+  cabeza:[
+    { id:'ninguno', n:'Sin nada', ico:'🚫', cost:0 },
+    { id:'mono',    n:'Moño',     ico:'🎀', cost:0 },
+    { id:'gorra',   n:'Gorra',    ico:'🧢', cost:8 },
+    { id:'sombrero',n:'Sombrero', ico:'🎩', cost:15 },
+    { id:'corona',  n:'Corona',   ico:'👑', cost:25 },
+    { id:'flor',    n:'Flor',     ico:'🌸', cost:10 }
+  ],
+  cara:[
+    { id:'ninguno', n:'Sin nada', ico:'🚫', cost:0 },
+    { id:'lentes',  n:'Lentes',   ico:'😎', cost:10 },
+    { id:'corazon', n:'Gafas ♥',  ico:'😍', cost:14 },
+    { id:'bigote',  n:'Bigote',   ico:'🥸', cost:8 },
+    { id:'rubor',   n:'Rubor+',   ico:'😊', cost:6 }
+  ],
+  cuerpo:[
+    { id:'ninguno',  n:'Sin nada', ico:'🚫', cost:0 },
+    { id:'bufanda',  n:'Bufanda',  ico:'🧣', cost:8 },
+    { id:'camiseta', n:'Camiseta', ico:'👕', cost:12 },
+    { id:'chaleco',  n:'Chaleco',  ico:'🦺', cost:15 },
+    { id:'capa',     n:'Capa Héroe',ico:'🦸',cost:22 }
+  ]
+};
+
+const CASA_OPCIONES = {
+  pared:[
+    { id:'crema',    n:'Crema',    ico:'🎨', cost:0,  color:'#f7eadc', cortina:'#d96b6b' },
+    { id:'celeste',  n:'Cielo',    ico:'🩵', cost:0,  color:'#e1f4fd', cortina:'#0288d1' },
+    { id:'rosa',     n:'Rosa',     ico:'🩷', cost:0,  color:'#fce4ec', cortina:'#e04f80' },
+    { id:'amarillo', n:'Sol',      ico:'💛', cost:0,  color:'#fff8d6', cortina:'#e6a800' },
+    { id:'bosque',   n:'Menta',    ico:'🌿', cost:0,  color:'#e7f4e9', cortina:'#3d8e41' },
+    { id:'bambu',    n:'Bambú',    ico:'🎋', cost:0,  color:'#f1f7e8', cortina:'#689f38' },
+    { id:'ladrillo', n:'Ladrillo', ico:'🧱', cost:15, color:'#f4cfc3', cortina:'#b6401e' },
+    { id:'estrellas',n:'Noche',    ico:'🌌', cost:20, color:'#d8cde9', cortina:'#5e35b1' }
+  ],
+  piso:[
+    { id:'madera',   n:'Madera',   ico:'🪵', cost:0 },
+    { id:'roble',    n:'Roble',    ico:'🟨', cost:0 },
+    { id:'alfombra', n:'Alfombra', ico:'🧶', cost:0 },
+    { id:'rustico',  n:'Cabaña',   ico:'🏕️', cost:0 },
+    { id:'tatami',   n:'Tatami',   ico:'🟩', cost:0 },
+    { id:'cesped',   n:'Pasto',    ico:'🌱', cost:15 }
+  ],
+  cama:[
+    { id:'rascador', n:'Torre Gato', ico:'🐱', cost:0 },
+    { id:'cucha',    n:'Cucha',      ico:'🐶', cost:0 },
+    { id:'canasta',  n:'Canasta',    ico:'🐰', cost:0 },
+    { id:'rueda',    n:'Rueda',      ico:'🐹', cost:0 },
+    { id:'carpa',    n:'Carpa',      ico:'🦊', cost:0 },
+    { id:'futon',    n:'Futón',      ico:'🐼', cost:0 },
+    { id:'clasica',  n:'Cama Real',  ico:'👑', cost:15 }
+  ],
+  deco:[
+    { id:'planta',  n:'Monstera', ico:'🪴', cost:0 },
+    { id:'cuadro',  n:'Cuadro',   ico:'🖼️', cost:0 },
+    { id:'flores',  n:'Flores',   ico:'🌷', cost:0 },
+    { id:'girasol', n:'Girasol',  ico:'🌻', cost:0 },
+    { id:'farol',   n:'Farol',    ico:'🏮', cost:0 },
+    { id:'bonsai',  n:'Bonsái',   ico:'🌳', cost:0 },
+    { id:'librero', n:'Librero',  ico:'📚', cost:15 }
+  ]
+};
+
+const ESTILOS_MUDANZA = [
+  { id:'celeste',   n:'Cielo Moderno', ico:'🩵', casa:{ pared:'celeste',   piso:'roble',    cama:'clasica', deco:'cuadro' } },
+  { id:'rosa',      n:'Dulce Estudio', ico:'🩷', casa:{ pared:'rosa',      piso:'alfombra', cama:'canasta', deco:'flores' } },
+  { id:'bosque',    n:'Verde Menta',   ico:'🌿', casa:{ pared:'bosque',    piso:'tatami',   cama:'futon',   deco:'planta' } },
+  { id:'estrellas', n:'Loft Noche',    ico:'🌌', casa:{ pared:'estrellas', piso:'rustico',  cama:'carpa',   deco:'farol'  } }
+];
+
+const MAPA = {
+  patio:       { n:'🌳 Patio',   izq:null,         der:'cocina',     arr:null,         aba:null,          ext:true,  zonas:[[64,70,12,24,'pelota']] },
+  cocina:      { n:'🍳 Cocina',  izq:'patio',      der:'habitacion', arr:null,         aba:null,          ext:false, zonas:[[4,16,20,64,'comer'],[76,50,22,36,'comer']] },
+  habitacion:  { n:'🏠 Mi Casa', izq:'cocina',     der:'sala',       arr:'bano',       aba:'cuarto_bebe', ext:false, zonas:[[6,12,18,32,'clima'],[38,38,36,48,'dormir'],[76,42,16,36,'decorar']] },
+  bano:        { n:'🛁 Baño',    izq:null,         der:null,         arr:null,         aba:'habitacion',  ext:false, zonas:[[60,46,35,40,'banar']] },
+  cuarto_bebe: { n:'🧸 Hijos',   izq:null,         der:null,         arr:'habitacion', aba:null,          ext:false, zonas:[[10,42,28,34,'dormir'],[58,54,18,28,'pelota']] },
+  sala:        { n:'🛋️ Sala',    izq:'habitacion', der:'fuera',      arr:null,         aba:null,          ext:false, zonas:[[6,12,20,30,'clima'],[76,42,20,40,'jugar']] },
+  fuera:       { n:'🏡 Fuera',   izq:'sala',       der:null,         arr:null,         aba:null,          ext:true,  zonas:[[6,20,32,58,'decorar']] }
+};
+
+const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, v));
+
+function mezclarHex(a, b){
+  const p = h => {
+    const c = String(h || '#cccccc').replace('#','');
+    return [parseInt(c.slice(0,2),16)||180, parseInt(c.slice(2,4),16)||180, parseInt(c.slice(4,6),16)||180];
+  };
+  const [r1,g1,b1] = p(a), [r2,g2,b2] = p(b);
+  const hx = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2,'0');
+  return '#' + hx((r1+r2)/2) + hx((g1+g2)/2) + hx((b1+b2)/2);
+}
+
+function genBase(esp){
+  const b = ESPECIES[esp] || ESPECIES.gato;
+  return {
+    orejas: esp,
+    cola: esp,
+    color: b.color,
+    panza: b.panza,
+    orejaIzq: b.oreja,
+    orejaDer: b.oreja,
+    colaColor: b.color,
+    nariz: b.nariz,
+    ojo: b.ojo,
+    mejilla: b.mejilla,
+    mancha1: null,
+    mancha2: null,
+    marcas: [...(b.marcas || [])],
+    resumen: `${b.n} puro`
+  };
+}
+
+function crearPetDefault(opts = {}){
+  const esp = ESPECIES[opts.especie] ? opts.especie : 'gato';
+  return {
+    id: opts.id || ('pet_' + Date.now() + '_' + Math.floor(Math.random()*999)),
+    nombre: opts.nombre || ESPECIES[esp].n,
+    nombreOrig: opts.nombreOrig || opts.nombre || ESPECIES[esp].n,
+    especie: esp,
+    cumpleDia: opts.cumpleDia || 8,
+    cumpleMes: opts.cumpleMes ?? 7,
+    edad: opts.edad ?? EDAD_ADULTO,
+    xp: opts.xp || 0,
+    nivel: opts.nivel || 1,
+    hambre: opts.hambre ?? 82,
+    energia: opts.energia ?? 85,
+    felicidad: opts.felicidad ?? 88,
+    higiene: opts.higiene ?? 86,
+    salud: opts.salud ?? 96,
+    durmiendo: false,
+    enfermo: false,
+    sala: MAPA[opts.sala] ? opts.sala : 'habitacion',
+    x: clamp(Number(opts.x ?? 36), 8, 64),
+    y: clamp(Number(opts.y ?? 36), 26, 44),
+    flip: !!opts.flip,
+    ropa: opts.ropa || { cabeza:'ninguno', cara:'ninguno', cuerpo:'ninguno' },
+    casa: opts.casa || { pared:'crema', piso:'madera', cama:'rascador', deco:'planta' },
+    gen: opts.gen || genBase(esp),
+    parejaId: opts.parejaId || null,
+    padres: opts.padres || null,
+    independizado: !!opts.independizado
+  };
+}
+
+function estadoInicial(){
+  return {
+    monedas: 60,
+    activaId: 'milo_1',
+    salaVista: 'habitacion',
+    fiesta: null,
+    eventosUsados: {},
+    familiaDuermenTodos: true,
+    compradosCasa: ['pared:crema','pared:celeste','pared:rosa','pared:amarillo','pared:bosque','pared:bambu','piso:madera','piso:roble','piso:alfombra','piso:rustico','piso:tatami','cama:rascador','cama:cucha','cama:canasta','cama:rueda','cama:carpa','cama:futon','deco:planta','deco:cuadro','deco:flores','deco:girasol','deco:farol','deco:bonsai'],
+    compradosRopa: ['cabeza:ninguno','cabeza:mono','cara:ninguno','cuerpo:ninguno'],
+    amigosEnSala: [],
+    cacas: [],
+    embarazo: null, // { padre1, padre2, listoEn }
+    huevo: null,    // { padre1, padre2, toques, max }
+    mascotas: [
+      crearPetDefault({ id:'milo_1',   nombre:'Milo',   especie:'gato',    cumpleDia:8,  cumpleMes:7, edad:EDAD_ADULTO }),
+      crearPetDefault({ id:'toby_2',   nombre:'Toby',   especie:'perro',   cumpleDia:14, cumpleMes:2, edad:EDAD_ADULTO }),
+      crearPetDefault({ id:'pelusa_3', nombre:'Pelusa', especie:'conejo',  cumpleDia:3,  cumpleMes:4, edad:EDAD_ADULTO }),
+      crearPetDefault({ id:'nuez_4',   nombre:'Nuez',   especie:'hamster', cumpleDia:21, cumpleMes:9, edad:EDAD_ADULTO }),
+      crearPetDefault({ id:'chispa_5', nombre:'Chispa', especie:'zorro',   cumpleDia:19, cumpleMes:5, edad:EDAD_ADULTO }),
+      crearPetDefault({ id:'bambu_6',  nombre:'Bambú',  especie:'panda',   cumpleDia:11, cumpleMes:10, edad:EDAD_ADULTO })
+    ]
+  };
+}
+
+function cargarDB(){
+  const base = estadoInicial();
+  try {
+    const raw = safeGet(SAVE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.mascotas) || !parsed.mascotas.length) return base;
+    const db = Object.assign(base, parsed);
+    db.mascotas = db.mascotas.map(m => crearPetDefault(m));
+    if (!db.mascotas.some(m => m.id === db.activaId)) db.activaId = db.mascotas[0].id;
+    const act = db.mascotas.find(m => m.id === db.activaId);
+    const hayHijos = db.mascotas.some(m => m.padres && !m.independizado);
+    if (!MAPA[act.sala] || (act.sala === 'cuarto_bebe' && !hayHijos)) act.sala = 'habitacion';
+    act.x = clamp(Number(act.x ?? 36), 8, 68);
+    act.y = clamp(Number(act.y ?? 36), 24, 46);
+    db.amigosEnSala = []; // Nadie entra sin invitación al recargar
+    salaActual = act.sala;
+    db.salaVista = act.sala;
+    return db;
+  } catch(e) {
+    return base;
+  }
+}
+
+let DB = cargarDB();
+// Invitaciones explícitas por casa (solo en memoria: nadie aparece sin ser invitado)
+const invitadosPorCasa = {};
+const getInvitados = (ownerId = DB.activaId) => {
+  if (!invitadosPorCasa[ownerId]) invitadosPorCasa[ownerId] = [];
+  return invitadosPorCasa[ownerId];
+};
+const estaInvitado = (guestId, ownerId = DB.activaId) => getInvitados(ownerId).includes(guestId);
+function invitarACasa(guestId, ownerId = DB.activaId){
+  const list = getInvitados(ownerId);
+  if (!list.includes(guestId)) list.push(guestId);
+}
+function despedirDeCasa(guestId, ownerId = DB.activaId){
+  invitadosPorCasa[ownerId] = getInvitados(ownerId).filter(id => id !== guestId);
+}
+function despedirATodos(){
+  const ownerId = DB.activaId;
+  invitadosPorCasa[ownerId] = [];
+  DB.amigosEnSala = [];
+  DB.mascotas.forEach(m => {
+    if (m.padres && !m.independizado && m.id !== ownerId) m.sala = 'cuarto_bebe';
+  });
+  aviso('🧹 Todos se despidieron y volvieron a su casa');
+  beep(480, 0.08);
+  guardarDB();
+  if (vistaActual === 'v-familia') renderFamilia();
+  if (vistaActual === 'v-amigos') renderAmigos();
+  renderUI();
+}
+salaActual = DB.salaVista || 'habitacion';
+function guardarDB(){
+  try { safeSet(SAVE_KEY, JSON.stringify(DB)); } catch(e) {}
+}
+const S = () => DB.mascotas.find(m => m.id === DB.activaId) || DB.mascotas[0];
+
+// Garantizar que s.sala === salaActual al iniciar
+(function validarInicio(){
+  const st = S();
+  if (!MAPA[st.sala]) st.sala = 'habitacion';
+  salaActual = st.sala;
+  DB.salaVista = st.sala;
+})();
+
+function infoEtapa(st){
+  const e = Number(st?.edad ?? EDAD_ADULTO);
+  if (e < 3) return { k:'bebe', n:'Bebé', ico:'👶', cls:'etapa-bebe' };
+  if (e < 7) return { k:'nino', n:'Niño', ico:'🧒', cls:'etapa-nino' };
+  if (e < EDAD_ADULTO) return { k:'joven', n:'Joven', ico:'🧑', cls:'etapa-joven' };
+  return { k:'adulto', n:'Adulto', ico:'⭐', cls:'etapa-adulto' };
+}
+const hayHijosEnCasa = () => DB.mascotas.some(m => m.padres && !m.independizado);
+const puedeIndependizarse = st => !!(st.padres && !st.independizado && (st.edad ?? 0) >= EDAD_ADULTO);
+const puedePareja = st => (st.edad ?? EDAD_ADULTO) >= EDAD_ADULTO;
+
+function infoAmbiente(){
+  const n = new Date(), h = n.getHours();
+  const m = (h >= 20 || h < 6) ? 'noche' : h >= 17 ? 'tarde' : 'dia';
+  return {
+    momento: m,
+    cieloOut: m === 'noche' ? '#10193d' : m === 'tarde' ? '#ec95a8' : climaActual === 'lluvia' ? '#6f8695' : '#6eb8f5',
+    cieloLow: m === 'noche' ? '#28356b' : m === 'tarde' ? '#ffd1a8' : climaActual === 'lluvia' ? '#9eb1bd' : '#cbe9ff',
+    cieloIco: m === 'noche' ? '🌙' : climaActual === 'lluvia' ? '🌧️' : climaActual === 'nube' ? '⛅' : '☀️',
+    horaTxt: `${String(h).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`
+  };
+}
+
+function aviso(txt){
+  const b = document.getElementById('bocadillo');
+  if (!b) return;
+  b.innerText = txt;
+  b.classList.add('on');
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => b.classList.remove('on'), 2100);
+}
+
+// ======================================================
+// DIBUJO SVG DE LAS 12 ESPECIES + GENÉTICA MIXTA
+// ======================================================
+function svgOrejas(esp, colI, colD, panza){
+  if (esp === 'conejo') return `<g class="orejas-anim"><ellipse cx="42" cy="24" rx="8" ry="20" fill="${colI}" stroke="#232b1c" stroke-width="2.4"/><ellipse cx="42" cy="24" rx="4" ry="13" fill="#f8bbd0"/><ellipse cx="78" cy="24" rx="8" ry="20" fill="${colD}" stroke="#232b1c" stroke-width="2.4"/><ellipse cx="78" cy="24" rx="4" ry="13" fill="#f8bbd0"/></g>`;
+  if (esp === 'perro') return `<g class="orejas-anim"><ellipse cx="29" cy="52" rx="10" ry="18" transform="rotate(14 29 52)" fill="${colI}" stroke="#232b1c" stroke-width="2.4"/><ellipse cx="91" cy="52" rx="10" ry="18" transform="rotate(-14 91 52)" fill="${colD}" stroke="#232b1c" stroke-width="2.4"/></g>`;
+  if (esp === 'koala') return `<g class="orejas-anim"><circle cx="29" cy="36" r="14" fill="${colI}" stroke="#232b1c" stroke-width="2.4"/><circle cx="29" cy="36" r="8" fill="#e0e5e9"/><circle cx="91" cy="36" r="14" fill="${colD}" stroke="#232b1c" stroke-width="2.4"/><circle cx="91" cy="36" r="8" fill="#e0e5e9"/></g>`;
+  if (esp === 'hamster' || esp === 'panda' || esp === 'oso' || esp === 'tigre') return `<g class="orejas-anim"><circle cx="34" cy="33" r="11" fill="${colI}" stroke="#232b1c" stroke-width="2.4"/><circle cx="34" cy="33" r="5" fill="${esp==='panda'?'#424242':'#f8bbd0'}"/><circle cx="86" cy="33" r="11" fill="${colD}" stroke="#232b1c" stroke-width="2.4"/><circle cx="86" cy="33" r="5" fill="${esp==='panda'?'#424242':'#f8bbd0'}"/></g>`;
+  if (esp === 'cerdito') return `<g class="orejas-anim"><polygon points="28,44 26,20 50,34" fill="${colI}" stroke="#232b1c" stroke-width="2.4"/><polygon points="92,44 94,20 70,34" fill="${colD}" stroke="#232b1c" stroke-width="2.4"/></g>`;
+  if (esp === 'pinguino') return '';
+  if (esp === 'zorro' || esp === 'unicornio') return `<g class="orejas-anim"><polygon points="28,46 38,14 54,36" fill="${colI}" stroke="#232b1c" stroke-width="2.4"/><polygon points="36,40 40,22 49,36" fill="${panza}"/><polygon points="92,46 82,14 66,36" fill="${colD}" stroke="#232b1c" stroke-width="2.4"/><polygon points="84,40 80,22 71,36" fill="${panza}"/></g>`;
+  return `<g class="orejas-anim"><polygon points="30,44 38,18 54,36" fill="${colI}" stroke="#232b1c" stroke-width="2.4"/><polygon points="36,40 40,24 49,36" fill="#f8bbd0"/><polygon points="90,44 82,18 66,36" fill="${colD}" stroke="#232b1c" stroke-width="2.4"/><polygon points="84,40 80,24 71,36" fill="#f8bbd0"/></g>`;
+}
+function svgCola(esp, col, panza){
+  if (esp === 'conejo' || esp === 'hamster' || esp === 'panda' || esp === 'oso' || esp === 'koala') return `<circle class="cola-anim" cx="89" cy="86" r="8" fill="${esp==='panda'?'#2b2f2c':panza}" stroke="#232b1c" stroke-width="2.3"/>`;
+  if (esp === 'zorro' || esp === 'unicornio') return `<path class="cola-anim" d="M84,84 Q112,72 108,50 Q98,64 82,76 Z" fill="${col}" stroke="#232b1c" stroke-width="2.4"/>`;
+  if (esp === 'perro' || esp === 'tigre') return `<path class="cola-anim" d="M84,82 Q108,76 104,58" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round"/>`;
+  if (esp === 'cerdito') return `<path class="cola-anim" d="M85,84 Q98,80 94,72 Q90,78 101,75" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
+  if (esp === 'pinguino') return '';
+  return `<path class="cola-anim" d="M84,84 Q108,78 106,56 Q104,48 96,52" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`;
+}
+
+function petSvgInner(st, opts = {}){
+  const esp = ESPECIES[st?.especie] ? st.especie : 'gato';
+  const base = ESPECIES[esp];
+  const g = st?.gen || genBase(esp);
+  const col = g.color || base.color;
+  const panza = g.panza || base.panza;
+  const orejaI = g.orejaIzq || g.orejaColor || base.oreja;
+  const orejaD = g.orejaDer || g.orejaColor || base.oreja;
+  const colaCol = g.colaColor || col;
+  const nariz = g.nariz || base.nariz;
+  const ojo = g.ojo || base.ojo;
+  const mej = g.mejilla || base.mejilla;
+  const marcas = Array.isArray(g.marcas) ? g.marcas : (base.marcas || []);
+  const durm = !opts.mini && !!st?.durmiendo;
+
+  const cuerno = marcas.includes('cuerno') ? `<polygon points="54,28 60,4 66,28" fill="#ffe082" stroke="#b28900" stroke-width="2"/>` : '';
+  const pandaM = marcas.includes('panda') ? `<ellipse cx="48" cy="54" rx="9" ry="7" fill="#2b2f2c" opacity=".88"/><ellipse cx="72" cy="54" rx="9" ry="7" fill="#2b2f2c" opacity=".88"/>` : '';
+  const tigreM = marcas.includes('tigre') ? `<path d="M54,28 L57,37 M60,26 L60,36 M66,28 L63,37 M34,52 L41,53 M86,52 L79,53" stroke="#3e2723" stroke-width="2.4" stroke-linecap="round"/>` : '';
+  const bigotes = marcas.includes('bigotes') ? `<path d="M23,58 L38,60 M23,64 L38,63 M97,58 L82,60 M97,64 L82,63" stroke="#232b1c" stroke-width="1.6" stroke-linecap="round"/>` : '';
+  const pingM = marcas.includes('pinguino') ? `<ellipse cx="60" cy="84" rx="19" ry="18" fill="#ffffff"/>` : '';
+  const manchas = (g.mancha1 ? `<circle cx="44" cy="40" r="6" fill="${g.mancha1}" opacity=".65"/>` : '') + (g.mancha2 ? `<circle cx="72" cy="82" r="7" fill="${g.mancha2}" opacity=".55"/>` : '');
+  const narizSvg = esp === 'cerdito'
+    ? `<ellipse cx="60" cy="61" rx="8" ry="5.5" fill="${nariz}" stroke="#232b1c" stroke-width="1.6"/><circle cx="57" cy="61" r="1.4" fill="#232b1c"/><circle cx="63" cy="61" r="1.4" fill="#232b1c"/>`
+    : esp === 'pinguino'
+    ? `<polygon points="54,57 66,57 60,65" fill="#ffb300" stroke="#232b1c" stroke-width="1.5"/>`
+    : `<polygon points="55.5,58 64.5,58 60,63.5" fill="${nariz}" stroke="#232b1c" stroke-width="1.4"/>`;
+  const ojos = durm
+    ? `<path d="M43,54 Q48,58 53,54" stroke="#232b1c" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M67,54 Q72,58 77,54" stroke="#232b1c" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="48" cy="54" r="5" fill="${ojo}"/><circle cx="46.5" cy="52" r="1.7" fill="#fff"/><circle cx="72" cy="54" r="5" fill="${ojo}"/><circle cx="70.5" cy="52" r="1.7" fill="#fff"/>`;
+  const sucio = (!opts.mini && (st?.higiene ?? 100) < 40) ? `<circle cx="42" cy="78" r="4" fill="#6d4c41" opacity=".45"/><circle cx="76" cy="48" r="3.5" fill="#6d4c41" opacity=".45"/>` : '';
+  const babero = (!opts.mini && (st?.edad ?? EDAD_ADULTO) < 3) ? `<path d="M46,72 Q60,82 74,72 L70,86 Q60,92 50,86 Z" fill="#fff9c4" stroke="#232b1c" stroke-width="1.6"/>` : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" preserveAspectRatio="xMidYMax meet" style="display:block;width:100%;height:100%;overflow:visible">
+    ${svgCola(g.cola || esp, colaCol, panza)}
+    ${svgOrejas(g.orejas || esp, orejaI, orejaD, panza)}
+    ${cuerno}
+    <ellipse cx="60" cy="82" rx="28" ry="24" fill="${col}" stroke="#232b1c" stroke-width="2.8"/>
+    <ellipse cx="60" cy="86" rx="17" ry="15" fill="${panza}"/>
+    ${pingM}
+    ${babero}
+    <circle cx="60" cy="52" r="28" fill="${col}" stroke="#232b1c" stroke-width="2.8"/>
+    <ellipse cx="60" cy="60" rx="16" ry="11" fill="${panza}" opacity=".78"/>
+    ${manchas}
+    ${pandaM}
+    ${tigreM}
+    <ellipse cx="38" cy="61" rx="5.5" ry="3.2" fill="${mej}" opacity=".75"/>
+    <ellipse cx="82" cy="61" rx="5.5" ry="3.2" fill="${mej}" opacity=".75"/>
+    ${ojos}
+    ${narizSvg}
+    ${esp==='pinguino'?'':`<path d="M54,65 Q60,70 66,65" stroke="#232b1c" stroke-width="2" fill="none" stroke-linecap="round"/>`}
+    ${bigotes}
+    ${sucio}
+    <ellipse cx="44" cy="102" rx="9" ry="5.5" fill="${col}" stroke="#232b1c" stroke-width="2.4"/>
+    <ellipse cx="76" cy="102" rx="9" ry="5.5" fill="${col}" stroke="#232b1c" stroke-width="2.4"/>
+  </svg>`;
+}
+
+function svgRopa(ropa){
+  if (!ropa) return '';
+  let out = '';
+  if (ropa.cuerpo === 'bufanda') out += `<path d="M36,72 Q60,82 84,72 L82,81 Q60,90 38,81 Z" fill="#e53935" stroke="#232b1c" stroke-width="2"/><rect x="64" y="78" width="10" height="16" rx="3" fill="#e53935" stroke="#232b1c" stroke-width="2"/>`;
+  if (ropa.cuerpo === 'camiseta') out += `<path d="M34,74 Q60,84 86,74 L89,96 Q60,104 31,96 Z" fill="#42a5f5" stroke="#232b1c" stroke-width="2.2"/>`;
+  if (ropa.cuerpo === 'chaleco') out += `<path d="M36,74 Q60,82 84,74 L87,96 Q60,102 33,96 Z" fill="#ffb300" stroke="#232b1c" stroke-width="2.2"/><line x1="60" y1="80" x2="60" y2="99" stroke="#232b1c" stroke-width="2"/>`;
+  if (ropa.cuerpo === 'capa') out += `<path d="M34,74 L22,106 Q60,114 98,106 L86,74 Q60,84 34,74 Z" fill="#c62828" stroke="#232b1c" stroke-width="2" opacity=".9"/>`;
+  if (ropa.cara === 'lentes') out += `<rect x="37" y="48" width="19" height="11" rx="3" fill="#212121" stroke="#fff" stroke-width="1"/><rect x="64" y="48" width="19" height="11" rx="3" fill="#212121" stroke="#fff" stroke-width="1"/><line x1="56" y1="53" x2="64" y2="53" stroke="#212121" stroke-width="2.5"/>`;
+  if (ropa.cara === 'corazon') out += `<text x="38" y="60" font-size="17">♥</text><text x="64" y="60" font-size="17">♥</text>`;
+  if (ropa.cara === 'bigote') out += `<path d="M46,66 Q54,60 60,65 Q66,60 74,66 Q66,70 60,67 Q54,70 46,66 Z" fill="#4e342e" stroke="#232b1c" stroke-width="1"/>`;
+  if (ropa.cara === 'rubor') out += `<circle cx="38" cy="61" r="6" fill="#ff4081" opacity=".55"/><circle cx="82" cy="61" r="6" fill="#ff4081" opacity=".55"/>`;
+  if (ropa.cabeza === 'mono') out += `<polygon points="48,26 60,32 48,38" fill="#ff4081" stroke="#232b1c" stroke-width="1.6"/><polygon points="72,26 60,32 72,38" fill="#ff4081" stroke="#232b1c" stroke-width="1.6"/><circle cx="60" cy="32" r="4" fill="#ff80ab" stroke="#232b1c" stroke-width="1.4"/>`;
+  if (ropa.cabeza === 'gorra') out += `<path d="M34,34 Q60,12 86,34 Z" fill="#1e88e5" stroke="#232b1c" stroke-width="2"/><rect x="34" y="31" width="60" height="7" rx="3" fill="#1565c0" stroke="#232b1c" stroke-width="1.8"/>`;
+  if (ropa.cabeza === 'sombrero') out += `<rect x="42" y="8" width="36" height="22" rx="3" fill="#263238" stroke="#111" stroke-width="2"/><rect x="30" y="28" width="60" height="6" rx="3" fill="#263238" stroke="#111" stroke-width="1.8"/><rect x="42" y="22" width="36" height="5" fill="#e53935"/>`;
+  if (ropa.cabeza === 'corona') out += `<polygon points="40,31 44,13 54,23 60,10 66,23 76,13 80,31" fill="#fdd835" stroke="#232b1c" stroke-width="2"/><circle cx="60" cy="24" r="2.8" fill="#e53935"/>`;
+  if (ropa.cabeza === 'flor') out += `<g transform="translate(76,22)"><circle cx="0" cy="-6" r="5" fill="#ff80ab"/><circle cx="6" cy="0" r="5" fill="#ff80ab"/><circle cx="0" cy="6" r="5" fill="#ff80ab"/><circle cx="-6" cy="0" r="5" fill="#ff80ab"/><circle cx="0" cy="0" r="4" fill="#ffeb3b"/></g>`;
+  return out;
+}
+
+// ======================================================
+// ESCENAS SVG DE LAS 7 SALAS
+// ======================================================
+const svgVentana = (x, y, w, h, a) => `<g><defs><linearGradient id="sky${x}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a.cieloOut}"/><stop offset="1" stop-color="${a.cieloLow}"/></linearGradient></defs><rect x="${x-2}" y="${y-2}" width="${w+4}" height="${h+4}" rx="3" fill="#6d4c41" stroke="#3e2723"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="url(#sky${x})"/>${a.momento==='noche'?`<circle cx="${x+w-9}" cy="${y+9}" r="4.2" fill="#fff59d"/><circle cx="${x+8}" cy="${y+7}" r="1" fill="#fff"/>`:climaActual==='lluvia'?`<g style="animation:nubeMueve 4s infinite"><ellipse cx="${x+w/2}" cy="${y+10}" rx="9" ry="4.5" fill="#dce5eb"/></g><line x1="${x+9}" y1="${y+17}" x2="${x+7}" y2="${y+23}" stroke="#cce8ff" stroke-width="1.2"/>`:`<circle cx="${x+w-10}" cy="${y+9}" r="4.5" fill="${a.momento==='tarde'?'#ff8a65':'#ffee58'}"/><g style="animation:nubeMueve 5s infinite"><ellipse cx="${x+12}" cy="${y+11}" rx="6.5" ry="3.2" fill="#fff" opacity=".88"/></g>`}<path d="M${x+2},${y+h-2}L${x+10},${y+2}L${x+15},${y+2}L${x+7},${y+h-2}Z" fill="#fff" opacity=".16"/><line x1="${x+w/2}" y1="${y}" x2="${x+w/2}" y2="${y+h}" stroke="#5d4037" stroke-width="1.6"/><line x1="${x}" y1="${y+h/2}" x2="${x+w}" y2="${y+h/2}" stroke="#5d4037" stroke-width="1.6"/></g>`;
+function svgPiso(tipo, y0 = 66){
+  let b='#c99e6f', l='#9c7246', z='#6d4c41', d='';
+  if (tipo==='roble'){ b='#e3be7a'; l='#bc954f'; }
+  if (tipo==='alfombra'){ b='#d5b18c'; l='#b08c68'; z='#795548'; d='<ellipse cx="113" cy="89" rx="76" ry="15" fill="#f8bbd0" stroke="#e91e63" stroke-width="1.2" opacity=".85"/><ellipse cx="113" cy="89" rx="64" ry="10.5" fill="#fce4ec" stroke="#f48fb1" stroke-dasharray="3,2"/>'; }
+  if (tipo==='rustico'){ b='#9e8277'; l='#6d5349'; }
+  if (tipo==='tatami'){ b='#c7dd9c'; l='#8ca854'; z='#466126'; }
+  if (tipo==='cesped'){ b='#79be73'; l='#4b9146'; z='#2f692c'; d='<path d="M18,86l2,-4l2,4M72,96l2,-5l2,5M164,84l2,-4l2,4" stroke="#2e7d32" fill="none"/>'; }
+  if (!d) { for (let y = y0 + 9; y < 110; y += 9) { d += `<line x1="0" y1="${y}" x2="226" y2="${y}" stroke="${l}" opacity=".55"/>`; for (let x = (y % 18 === 0 ? 22 : 48); x < 226; x += 54) d += `<line x1="${x}" y1="${y-9}" x2="${x}" y2="${y}" stroke="${l}" opacity=".4"/>`; } }
+  return `<rect y="${y0-5}" width="226" height="5" fill="${z}"/><rect y="${y0}" width="226" height="${110-y0}" fill="${b}"/>${d}<rect y="${y0}" width="226" height="6" fill="rgba(0,0,0,.1)"/>`;
+}
+function svgCama(t){
+  if (t==='rascador') return '<g transform="translate(88,36)"><ellipse cx="42" cy="53" rx="34" ry="5" fill="rgba(0,0,0,.18)"/><rect x="8" y="42" width="66" height="12" rx="4" fill="#d7ccc8" stroke="#5d4037"/><rect x="14" y="16" width="8" height="26" fill="#bfa698" stroke="#5d4037"/><ellipse cx="52" cy="40" rx="22" ry="8" fill="#ffccbc" stroke="#d84315"/></g>';
+  if (t==='cucha') return '<g transform="translate(88,42)"><ellipse cx="38" cy="48" rx="34" ry="5" fill="rgba(0,0,0,.18)"/><polygon points="38,0 2,20 74,20" fill="#c94b28" stroke="#3e2723"/><rect x="8" y="20" width="60" height="28" fill="#ffe0b2" stroke="#5d4037"/><path d="M26,48V32Q38,24 50,32V48Z" fill="#4e342e"/></g>';
+  if (t==='canasta') return '<g transform="translate(88,52)"><ellipse cx="38" cy="38" rx="32" ry="5" fill="rgba(0,0,0,.16)"/><path d="M6,16H70L64,34Q60,38 50,38H26Q16,38 12,34Z" fill="#d7a86e" stroke="#6d4c41"/><ellipse cx="38" cy="16" rx="32" ry="7" fill="#f8bbd0" stroke="#ad1457"/></g>';
+  if (t==='rueda') return '<g transform="translate(92,42)"><ellipse cx="32" cy="46" rx="26" ry="5" fill="rgba(0,0,0,.16)"/><circle cx="32" cy="24" r="19" fill="none" stroke="#8d6e63" stroke-width="5"/><circle cx="32" cy="24" r="4" fill="#5d4037"/></g>';
+  if (t==='carpa') return '<g transform="translate(88,40)"><ellipse cx="38" cy="48" rx="32" ry="5" fill="rgba(0,0,0,.16)"/><polygon points="38,2 6,48 70,48" fill="#ffe082" stroke="#6d4c41"/><polygon points="38,18 24,48 52,48" fill="#5d4037"/></g>';
+  if (t==='futon') return '<g transform="translate(86,58)"><rect x="4" y="16" width="72" height="16" rx="6" fill="#eceff1" stroke="#455a64"/><rect x="8" y="14" width="22" height="10" rx="3" fill="#fff"/><rect x="28" y="16" width="46" height="15" rx="4" fill="#81c784" stroke="#2e7d32"/></g>';
+  return '<g transform="translate(88,48)"><ellipse cx="40" cy="46" rx="38" ry="5" fill="rgba(0,0,0,.18)"/><rect x="0" y="4" width="6" height="44" rx="2" fill="#5d4037"/><rect x="74" y="14" width="6" height="34" rx="2" fill="#5d4037"/><rect x="4" y="20" width="72" height="18" rx="3" fill="#fff" stroke="#4e342e"/><rect x="6" y="15" width="18" height="8" rx="3" fill="#fffde7" stroke="#bcaaa4"/><rect x="24" y="19" width="52" height="20" rx="3" fill="#5c6bc0" stroke="#283593"/></g>';
+}
+function svgDeco(t, amb){
+  if (t==='cuadro') return '<rect x="60" y="16" width="24" height="19" fill="#fff8e1" stroke="#5d4037" stroke-width="2"/><polygon points="62,33 69,24 75,30 82,22 82,33" fill="#81c784"/><circle cx="77" cy="21" r="2.2" fill="#ffd54f"/>';
+  if (t==='flores') return '<rect x="178" y="65" width="18" height="18" rx="2" fill="#f48fb1" stroke="#880e4f"/><circle cx="187" cy="52" r="4.5" fill="#ffeb3b"/><circle cx="180" cy="57" r="3" fill="#f06292"/><circle cx="194" cy="57" r="3" fill="#64b5f6"/>';
+  if (t==='girasol') return '<rect x="178" y="66" width="18" height="17" fill="#a1887f" stroke="#4e342e"/><line x1="187" y1="66" x2="187" y2="50" stroke="#2e7d32" stroke-width="2"/><circle cx="187" cy="48" r="7" fill="#fdd835"/><circle cx="187" cy="48" r="3.5" fill="#5d4037"/>';
+  if (t==='farol') return `<line x1="187" y1="0" x2="187" y2="21" stroke="#3e2723" stroke-width="1.4"/>${amb.momento==='noche'?'<circle cx="187" cy="30" r="19" fill="#ffe082" opacity=".35"/>':''}<rect x="180" y="21" width="14" height="18" rx="6" fill="#ff7043" stroke="#bf360c"/>`;
+  if (t==='bonsai') return '<rect x="176" y="72" width="22" height="10" rx="2" fill="#546e7a"/><path d="M187,72Q184,60 190,54" stroke="#5d4037" stroke-width="3" fill="none"/><ellipse cx="189" cy="52" rx="12" ry="7" fill="#66bb6a"/>';
+  if (t==='librero') return '<rect x="176" y="34" width="32" height="48" fill="#8d6e63" stroke="#4e342e"/><rect x="179" y="38" width="26" height="12" fill="#5d4037"/><rect x="181" y="40" width="4" height="10" fill="#e53935"/><rect x="187" y="41" width="4" height="9" fill="#42a5f5"/><rect x="193" y="39" width="4" height="11" fill="#ffca28"/>';
+  return '<ellipse cx="187" cy="84" rx="11" ry="3" fill="rgba(0,0,0,.16)"/><rect x="178" y="65" width="18" height="18" rx="2" fill="#d84315" stroke="#4e342e"/><ellipse cx="187" cy="53" rx="11" ry="12" fill="#388e3c"/><ellipse cx="183" cy="50" rx="5" ry="7" fill="#66bb6a" opacity=".75"/>';
+}
+function svgEscenaSala(sala, amb){
+  const c = S().casa;
+  const pObj = CASA_OPCIONES.pared.find(x => x.id === c.pared) || CASA_OPCIONES.pared[0];
+  if (sala === 'cuarto_bebe') return `<rect width="226" height="66" fill="#fff4e4"/><polygon points="10,2 22,15 34,2" fill="#f48fb1"/><polygon points="38,2 50,15 62,2" fill="#81d4fa"/><polygon points="66,2 78,15 90,2" fill="#fff176"/>${svgPiso('alfombra',66)}${svgVentana(164,14,36,28,amb)}<g transform="translate(24,46)"><ellipse cx="32" cy="39" rx="30" ry="4" fill="rgba(0,0,0,.16)"/><rect x="0" y="6" width="60" height="33" rx="4" fill="#fff" stroke="#6d4c41" stroke-width="2"/><path d="M12,6V39M24,6V39M36,6V39M48,6V39" stroke="#bcaaa4"/><rect x="2" y="23" width="56" height="14" rx="2" fill="#bbdefb"/><rect x="5" y="17" width="14" height="7" rx="2" fill="#fff"/><g style="transform-origin:30px -22px;animation:girarMovil 4s infinite"><line x1="30" y1="-22" x2="30" y2="-4" stroke="#5d4037"/><line x1="18" y1="-4" x2="42" y2="-4" stroke="#5d4037"/><circle cx="19" cy="1" r="3" fill="#ff80ab"/><circle cx="30" cy="2" r="3" fill="#ffd54f"/><circle cx="41" cy="1" r="3" fill="#4dd0e1"/></g></g><rect x="132" y="72" width="14" height="14" rx="2" fill="#ef5350" stroke="#222"/><rect x="148" y="74" width="12" height="12" rx="2" fill="#42a5f5" stroke="#222"/><rect x="139" y="60" width="12" height="12" rx="2" fill="#ffca28" stroke="#222"/>`;
+  if (sala === 'habitacion') return `<rect width="226" height="66" fill="${pObj.color}"/>${svgPiso(c.piso,66)}${svgVentana(14,14,38,32,amb)}<path d="M12,13Q19,30 13,49" fill="none" stroke="${pObj.cortina}" stroke-width="4.5"/><path d="M54,13Q47,30 53,49" fill="none" stroke="${pObj.cortina}" stroke-width="4.5"/>${amb.momento==='noche'?'<circle cx="166" cy="40" r="14" fill="#ffe082" opacity=".32"/>':''}<rect x="160" y="47" width="12" height="19" fill="#8d6e63"/><polygon points="157,47 166,35 175,47" fill="${amb.momento==='noche'?'#fff59d':'#fff3e0'}" stroke="#5d4037"/>${svgDeco(c.deco,amb)}${svgCama(c.cama)}`;
+  if (sala === 'cocina') return `<rect width="226" height="66" fill="#eef5ee"/><rect y="66" width="226" height="44" fill="#cfd8dc"/><rect x="12" y="18" width="36" height="68" rx="4" fill="#eceff1" stroke="#455a64" stroke-width="1.8"/><line x1="12" y1="44" x2="48" y2="44" stroke="#78909c"/><rect x="58" y="52" width="68" height="36" fill="#8d6e63" stroke="#4e342e"/><rect x="56" y="49" width="72" height="5" fill="#d7ccc8" stroke="#5d4037"/><rect x="88" y="55" width="32" height="29" fill="#eceff1" stroke="#455a64"/>${svgVentana(136,15,34,28,amb)}<rect x="174" y="63" width="42" height="6" fill="#6d4c41"/><line x1="178" y1="69" x2="178" y2="85" stroke="#4e342e" stroke-width="2"/><line x1="212" y1="69" x2="212" y2="85" stroke="#4e342e" stroke-width="2"/><ellipse cx="195" cy="61" rx="10" ry="3.5" fill="#fff" stroke="#78909c"/><circle cx="193" cy="59" r="2.8" fill="#ef5350"/>`;
+  if (sala === 'bano') return `<rect width="226" height="66" fill="#e0f7fa"/><rect y="66" width="226" height="44" fill="#b2dfdb"/>${svgVentana(16,14,30,28,amb)}<ellipse cx="78" cy="30" rx="14" ry="17" fill="#e1f5fe" stroke="#5d4037" stroke-width="2"/><g transform="translate(136,54)"><ellipse cx="38" cy="38" rx="34" ry="5" fill="rgba(0,0,0,.15)"/><path d="M4,8H74L68,32Q66,38 56,38H22Q12,38 10,32Z" fill="#fff" stroke="#546e7a" stroke-width="2"/><rect x="8" y="4" width="62" height="5" rx="2" fill="#b3e5fc"/><g style="animation:vaporSube 2.2s infinite"><circle cx="28" cy="-2" r="4" fill="#fff" opacity=".5"/><circle cx="48" cy="-6" r="5" fill="#fff" opacity=".45"/></g></g>`;
+  if (sala === 'sala') return `<rect width="226" height="66" fill="#ece8f3"/>${svgPiso(c.piso,66)}${svgVentana(16,14,42,32,amb)}<g transform="translate(66,50)"><ellipse cx="36" cy="31" rx="38" ry="5" fill="rgba(0,0,0,.18)"/><rect width="72" height="29" rx="6" fill="#7e57c2" stroke="#4527a0"/><rect x="5" y="10" width="62" height="14" rx="3" fill="#9575cd"/><rect x="10" y="11" width="11" height="9" rx="2" fill="#ffca28"/></g><rect x="172" y="68" width="42" height="20" fill="#6d4c41" stroke="#3e2723"/><rect x="176" y="46" width="34" height="20" rx="2" fill="#263238"/><rect x="179" y="49" width="28" height="14" fill="#4dd0e1" style="animation:tvParp 1.8s infinite"/>`;
+  if (sala === 'patio') return `<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${amb.cieloOut}"/><stop offset="1" stop-color="${amb.cieloLow}"/></linearGradient></defs><rect width="226" height="64" fill="url(#pg)"/>${amb.momento==='noche'?'<circle cx="192" cy="18" r="8" fill="#fff59d"/>':`<circle cx="42" cy="20" r="10" fill="${amb.momento==='tarde'?'#ff8a65':'#ffee58'}"/><g style="animation:nubeMueve 7s infinite"><ellipse cx="122" cy="22" rx="16" ry="7" fill="#fff" opacity=".82"/></g>`}<rect y="64" width="226" height="46" fill="${amb.momento==='noche'?'#1b4d22':'#74b84a'}"/><rect x="188" y="40" width="10" height="36" fill="#5d4037"/><circle cx="193" cy="31" r="21" fill="${amb.momento==='noche'?'#1b5e20':'#2e7d32'}"/><circle cx="154" cy="88" r="6.5" fill="#fff" stroke="#222"/><circle cx="38" cy="82" r="2.2" fill="#f06292"/>`;
+  return `<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${amb.cieloOut}"/><stop offset="1" stop-color="${amb.cieloLow}"/></linearGradient></defs><rect width="226" height="64" fill="url(#ag)"/>${amb.momento==='noche'?'<circle cx="188" cy="18" r="8" fill="#fff59d"/>':''}<rect y="64" width="226" height="46" fill="${amb.momento==='noche'?'#1b4d22':'#74b84a'}"/><polygon points="94,108 112,68 134,68 156,108" fill="#e6dcc8" opacity=".8"/><g transform="translate(12,18)"><polygon points="36,0 -4,24 76,24" fill="${pObj.cortina}" stroke="#3e2723"/><rect x="4" y="24" width="64" height="42" fill="${pObj.color}" stroke="#6d4c41"/><rect x="14" y="42" width="14" height="24" fill="#6d4c41"/><rect x="38" y="34" width="18" height="15" fill="${amb.momento==='noche'?'#fff176':'#81d4fa'}" stroke="#5d4037"/></g>`;
+}
+
+// ======================================================
+// NAVEGACIÓN Y RENDER PRINCIPAL
+// ======================================================
+function irA(id){
+  if (id !== 'v-juegos') detenerJuego();
+  document.querySelectorAll('.vista').forEach(v => v.classList.add('oculto'));
+  document.getElementById(id).classList.remove('oculto');
+  vistaActual = id;
+  if (id === 'v-main') renderUI();
+  if (id === 'v-comida') renderComida();
+  if (id === 'v-familia') renderFamilia();
+  if (id === 'v-amigos') renderAmigos();
+  if (id === 'v-casa') renderCasa();
+  if (id === 'v-ropa') renderRopa();
+  if (id === 'v-pets') renderPets();
+  if (id === 'v-med') renderMed();
+  if (id === 'v-fiesta') renderFiesta();
+}
+
+function ganarXP(cant){
+  const st = S();
+  st.xp = (st.xp || 0) + cant;
+  while (st.xp >= 100) {
+    st.xp -= 100;
+    st.nivel = (st.nivel || 1) + 1;
+    DB.monedas += 15;
+    if (st.edad < EDAD_ADULTO) st.edad += 1;
+    aviso(`⭐ ¡Subió a Nv.${st.nivel}! +15🪙`);
+    lanzarFX('cumple', 12);
+    beep(880, 0.14);
+  }
+  guardarDB();
+}
+
+function renderBarras(){
+  const st = S();
+  const stats = [
+    ['Hambre', st.hambre, '🍽️'],
+    ['Energía', st.energia, '⚡'],
+    ['Felicidad', st.felicidad, '💖'],
+    ['Higiene', st.higiene, '🫧'],
+    ['Salud', st.salud, '❤️']
+  ];
+  document.getElementById('barras-contenedor').innerHTML = stats.map(([n, v, i]) => {
+    const val = Math.round(clamp(v));
+    const col = val < 28 ? '#c62828' : val < 55 ? '#ef6c00' : '#2b3323';
+    return `<div class="stat"><div class="stat-top"><span>${i} ${n}</span><span>${val}%</span></div><div class="barra"><div class="nivel" style="width:${val}%;background:${col}"></div></div></div>`;
+  }).join('');
+}
+
+function renderUI(){
+  const st = S(), esp = ESPECIES[st.especie] || ESPECIES.gato, et = infoEtapa(st);
+  document.getElementById('titulo-carcasa').innerText = st.nombre;
+  document.getElementById('btn-pets').innerText = `${esp.ico}⇄🐾`;
+  document.getElementById('ico-comer').innerText = esp.comer;
+  document.getElementById('ico-jugar').innerText = esp.jugar;
+  document.getElementById('hud-nv').innerText = `⭐Nv.${st.nivel || 1}`;
+  document.getElementById('hud-xp').style.width = `${clamp(st.xp || 0)}%`;
+  document.getElementById('hud-coins').innerText = `🪙 ${DB.monedas}`;
+  document.getElementById('chip-nombre').innerText = `${esp.ico} ${st.nombre} (${et.n}, ${st.edad}a) · 🎂 ${st.cumpleDia} ${MESES[st.cumpleMes]}`;
+  document.getElementById('btn-med').classList.toggle('urgente', st.enfermo || st.salud < 45);
+  document.getElementById('banner-pausa').classList.toggle('oculto', !st.durmiendo);
+  document.getElementById('banner-pausa-txt').innerText = st.durmiendo ? `💤 ${st.nombre} está durmiendo` : '⏸️ En pausa';
+  renderBarras();
+  renderSala();
+}
+
+function renderSala(){
+  const st = S();
+  if (!MAPA[salaActual]) salaActual = st.sala || 'habitacion';
+  const info = MAPA[salaActual] || MAPA.habitacion;
+  const amb = infoAmbiente();
+  const invList = getInvitados(st.id);
+  const invCount = invList.length;
+  document.getElementById('sala-svg').innerHTML = svgEscenaSala(salaActual, amb);
+  document.getElementById('sala-nombre').innerText = salaActual === 'habitacion'
+    ? `🏠 Casa de ${st.nombre}${invCount ? ` · +${invCount}👥` : ''}`
+    : `${info.n}${invCount ? ` · +${invCount}👥` : ''}`;
+  document.getElementById('clima-tag').innerText = `${amb.cieloIco} ${amb.horaTxt}`;
+  document.getElementById('estado-ico').innerText = st.enfermo ? '🤒' : st.durmiendo ? '💤' : st.hambre < 30 ? '😋' : '😊';
+  document.getElementById('noche-filtro').classList.toggle('oculto', !(st.durmiendo || amb.momento === 'noche'));
+  document.getElementById('manta-sueno').classList.toggle('oculto', !(st.durmiendo && st.sala === salaActual && salaActual === 'habitacion'));
+  document.getElementById('sleep-fam-bar').classList.toggle('oculto', !(st.durmiendo && invCount > 0));
+  document.getElementById('btn-fam-sleep-modo').innerText = DB.familiaDuermenTodos ? 'Todos' : 'Solo yo';
+
+  // Botones de salida (ocultar Hijos si no hay hijos en casa)
+  const setSal = (id, dir, label) => {
+    const el = document.getElementById(id);
+    const dest = info[dir];
+    if (dest && !(dest === 'cuarto_bebe' && !hayHijosEnCasa())) {
+      el.classList.remove('oculto'); el.innerText = label;
+    } else el.classList.add('oculto');
+  };
+  setSal('sal-izq', 'izq', '◀');
+  setSal('sal-der', 'der', '▶');
+  setSal('sal-arr', 'arr', '▲');
+  setSal('sal-aba', 'aba', '▼');
+
+  // Hotspots y cacas en porcentaje
+  let hs = (info.zonas || []).map(([x,y,w,h,acc]) =>
+    `<div class="hotspot" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" onclick="event.stopPropagation();accionHotspot('${acc}')"></div>`
+  ).join('');
+  DB.cacas.filter(c => c.sala === salaActual).forEach(c => {
+    hs += `<div class="caca-prop" style="left:${c.x}%;top:${c.y}%" onclick="event.stopPropagation();limpiarCaca('${c.id}')">💩<span class="mosca" style="left:2px;top:-4px"></span><span class="mosca" style="left:10px;top:-6px;animation-delay:.6s"></span></div>`;
+  });
+  document.getElementById('cuarto-hotspots').innerHTML = hs;
+
+  // Huevo con íconos cruzados
+  const hv = document.getElementById('huevo-actor');
+  if (DB.huevo && (salaActual === 'habitacion' || salaActual === 'cuarto_bebe')) {
+    const p1 = DB.mascotas.find(m => m.id === DB.huevo.padre1);
+    const p2 = DB.mascotas.find(m => m.id === DB.huevo.padre2) || VECINOS_NPC.find(a => a.id === DB.huevo.padre2);
+    const i1 = p1 ? ESPECIES[p1.especie].ico : '🐱';
+    const i2 = p2 ? ESPECIES[p2.especie].ico : '🐶';
+    hv.classList.remove('oculto');
+    document.getElementById('huevo-tag').innerText = `${i1}×${i2} ${DB.huevo.toques}/${DB.huevo.max}`;
+  } else hv.classList.add('oculto');
+
+  // Mascota principal (siempre visible cuando st.sala === salaActual)
+  const actor = document.getElementById('pet-actor');
+  const petAqui = st.sala === salaActual;
+  actor.classList.toggle('oculto', !petAqui);
+  const lejosBar = document.getElementById('pet-lejos-bar');
+  lejosBar.classList.toggle('oculto', petAqui);
+  if (!petAqui) {
+    document.getElementById('pet-lejos-txt').innerText = `📍 ${st.nombre} en ${MAPA[st.sala]?.n || 'Mi Casa'}`;
+  }
+  const et = infoEtapa(st);
+  actor.className = `pet-actor ${petAqui ? '' : 'oculto'} ${et.cls} ${st.durmiendo ? 'durmiendo-actor' : ''} ${st.enfermo ? 'enfermo-anim' : ''}`;
+  actor.style.left = `${clamp(st.x, 8, 68)}%`;
+  actor.style.top = `${clamp(st.y, 24, 46)}%`;
+  document.getElementById('pet-visual').classList.toggle('flip', !!st.flip);
+  document.getElementById('pet-svg-box').innerHTML = petSvgInner(st);
+  document.getElementById('capa-ropa').innerHTML = svgRopa(st.ropa);
+
+  // REGLA ESTRICTA: nadie aparece en la casa si no fue invitado explícitamente.
+  // Los hijos menores viven en su propio cuarto (cuarto_bebe) salvo que sean invitados a pasear.
+  const otrosFamilia = DB.mascotas.filter(m => {
+    if (m.id === st.id) return false;
+    const esHijoMenor = !!(m.padres && !m.independizado);
+    if (salaActual === 'cuarto_bebe' && esHijoMenor) return true;
+    return estaInvitado(m.id, st.id);
+  });
+  document.getElementById('familia-layer').innerHTML = otrosFamilia.map((m, i) => {
+    const etm = infoEtapa(m);
+    const durm = st.durmiendo && DB.familiaDuermenTodos && estaInvitado(m.id, st.id);
+    const lx = 10 + ((i * 22) % 58);
+    const ty = 34 + ((i % 2) * 8);
+    return `<div class="friend-actor ${etm.cls} ${durm ? 'durmiendo-actor' : ''}" style="left:${lx}%;top:${ty}%" onclick="event.stopPropagation();interactuarFamilia('${m.id}')">
+      <div class="friend-tag ${m.independizado ? 'ind' : 'fam'}">${m.nombre}</div><div class="sombra-pet"></div>
+      <div class="cuerpo-anim"><div class="pet-visual"><div class="pet-svg-box">${petSvgInner(Object.assign({}, m, { durmiendo: durm }), { mini:true })}</div></div></div>
+    </div>`;
+  }).join('');
+
+  // Amigos/vecinos invitados explícitamente a esta casa
+  const vecinosInv = VECINOS_NPC.filter(v => estaInvitado(v.id, st.id));
+  document.getElementById('amigos-layer').innerHTML = vecinosInv.map((npc, i) => {
+    const lx = 62 - ((i * 20) % 45);
+    const ty = 34 + ((i % 2) * 6);
+    return `<div class="friend-actor" style="left:${lx}%;top:${ty}%" onclick="event.stopPropagation();saludarAmigo('${npc.id}')">
+      <div class="friend-tag ind">${npc.nombre}</div><div class="sombra-pet"></div>
+      <div class="cuerpo-anim"><div class="pet-visual"><div class="pet-svg-box">${petSvgInner({ especie:npc.especie, gen:npc.gen || genBase(npc.especie), durmiendo:false }, { mini:true })}</div></div></div>
+    </div>`;
+  }).join('');
+}
+
+function cambiarSala(dir){
+  const cur = MAPA[salaActual] || MAPA.habitacion;
+  const dest = cur[dir];
+  if (!dest || (dest === 'cuarto_bebe' && !hayHijosEnCasa())) return;
+  salaActual = dest;
+  DB.salaVista = dest;
+  beep(420, 0.05); vibrar(8);
+  renderSala();
+}
+function llamarPetAqui(){
+  const st = S();
+  st.sala = salaActual;
+  st.durmiendo = false;
+  st.x = 36; st.y = 36;
+  aviso(`📣 ¡${st.nombre} vino corriendo!`);
+  beep(640, 0.09); vibrar(14);
+  guardarDB(); renderUI();
+}
+function moverPaso(dx, dy){
+  const st = S();
+  if (st.sala !== salaActual) { llamarPetAqui(); return; }
+  if (st.durmiendo) st.durmiendo = false;
+  const actor = document.getElementById('pet-actor');
+  st.x = clamp(st.x + dx, 8, 64);
+  st.y = clamp(st.y + dy, 26, 44);
+  if (dx < 0) st.flip = true;
+  if (dx > 0) st.flip = false;
+  actor.classList.add('caminando');
+  actor.style.left = `${st.x}%`;
+  actor.style.top = `${st.y}%`;
+  document.getElementById('pet-visual').classList.toggle('flip', st.flip);
+  setTimeout(() => actor.classList.remove('caminando'), 300);
+  guardarDB();
+}
+
+function accionHotspot(acc){
+  vibrar(10);
+  if (acc === 'comer') irA('v-comida');
+  else if (acc === 'banar') abrirBano();
+  else if (acc === 'jugar') abrirJuegos();
+  else if (acc === 'pelota') {
+    const st = S(); st.felicidad = clamp(st.felicidad + 8); ganarXP(6);
+    const a = document.getElementById('pet-actor');
+    a.classList.add('saltando'); setTimeout(() => a.classList.remove('saltando'), 440);
+    aviso('⚽ ¡Qué divertido!'); beep(700, 0.08); renderUI();
+  }
+  else if (acc === 'dormir') iniciarSueno();
+  else if (acc === 'decorar') irA('v-casa');
+  else if (acc === 'clima') {
+    const idx = (CLIMAS.indexOf(climaActual) + 1) % CLIMAS.length;
+    climaActual = CLIMAS[idx];
+    aviso(`Clima: ${climaActual === 'lluvia' ? '🌧️ Lluvia' : climaActual === 'nube' ? '⛅ Nublado' : '☀️ Soleado'}`);
+    renderSala();
+  }
+}
+function limpiarCaca(id){
+  DB.cacas = DB.cacas.filter(c => c.id !== id);
+  const st = S(); st.higiene = clamp(st.higiene + 10); DB.monedas += 5; ganarXP(5);
+  aviso('✨ ¡Limpio! +5🪙'); beep(780, 0.08); vibrar(16);
+  guardarDB(); renderUI();
+}
+function flotarCorazon(xp, yp, txt = '💖'){
+  const el = document.createElement('div');
+  el.className = 'corazon-flota'; el.innerText = txt;
+  el.style.left = `${xp}%`; el.style.top = `${yp}%`;
+  document.getElementById('cuarto').appendChild(el);
+  setTimeout(() => el.remove(), 750);
+}
+function interactuarFamilia(id){
+  const m = DB.mascotas.find(x => x.id === id);
+  if (!m) return;
+  aviso(`💕 ¡${m.nombre} te abraza!`);
+  flotarCorazon(40, 28, '💖');
+  S().felicidad = clamp(S().felicidad + 5);
+  ganarXP(4); beep(660, 0.08); renderUI();
+}
+function saludarAmigo(id){
+  const npc = VECINOS_NPC.find(x => x.id === id) || DB.mascotas.find(x => x.id === id);
+  if (!npc) return;
+  aviso(`👯 ¡${npc.nombre} te saluda!`);
+  flotarCorazon(54, 28, '✨');
+  S().felicidad = clamp(S().felicidad + 6);
+  ganarXP(5); beep(740, 0.08); renderUI();
+}
+
+// Swipe y tap en el cuarto
+(function initCuartoTouch(){
+  const c = document.getElementById('cuarto');
+  let sx = 0, sy = 0, mov = false;
+  c.addEventListener('pointerdown', e => {
+    if (e.target.closest('button,.hotspot,.caca-prop,.huevo-actor,.friend-actor,.pet-lejos-bar,.sleep-fam-bar')) return;
+    sx = e.clientX; sy = e.clientY; mov = false;
+  });
+  c.addEventListener('pointermove', e => {
+    if (!sx && !sy) return;
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) mov = true;
+  });
+  c.addEventListener('pointerup', e => {
+    if (!sx && !sy) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    sx = 0; sy = 0;
+    if (Math.hypot(dx, dy) > 36) {
+      if (Math.abs(dx) > Math.abs(dy)) cambiarSala(dx < 0 ? 'der' : 'izq');
+      else cambiarSala(dy < 0 ? 'aba' : 'arr');
+      return;
+    }
+    if (!mov) {
+      const rect = c.getBoundingClientRect();
+      const rx = ((e.clientX - rect.left) / rect.width) * 100;
+      const st = S();
+      if (e.target.closest('#pet-actor')) {
+        st.felicidad = clamp(st.felicidad + 6);
+        ganarXP(4);
+        flotarCorazon(st.x + 10, st.y, '💖');
+        const a = document.getElementById('pet-actor');
+        a.classList.add('saltando'); setTimeout(() => a.classList.remove('saltando'), 420);
+        aviso(`💖 ¡A ${st.nombre} le gusta!`); beep(680, 0.07); vibrar(12);
+        renderUI();
+      } else if (st.sala === salaActual) {
+        moverPaso(clamp(rx - 13 - st.x, -22, 22), 0);
+      }
+    }
+  });
+})();
+
+// ======================================================
+// DORMIR (30s con manta y Zzz)
+// ======================================================
+function iniciarSueno(){
+  const st = S();
+  if (st.durmiendo) { despertarAhora(); return; }
+  st.durmiendo = true;
+  salaActual = st.sala;
+  DB.salaVista = st.sala;
+  aviso(`💤 ${st.nombre} duerme 30s`);
+  beep(360, 0.12); vibrar(14);
+  clearTimeout(suenoTimer);
+  suenoTimer = setTimeout(() => { if (S().durmiendo) despertarAhora(); }, 30000);
+  guardarDB(); irA('v-main');
+}
+function despertarAhora(){
+  clearTimeout(suenoTimer);
+  S().durmiendo = false;
+  S().energia = clamp(S().energia + 18);
+  aviso(`☀️ ¡Buenos días, ${S().nombre}!`);
+  beep(620, 0.09); guardarDB(); renderUI();
+}
+function toggleFamiliaDuermen(){ DB.familiaDuermenTodos = !DB.familiaDuermenTodos; guardarDB(); renderSala(); }
+
+// ======================================================
+// COMIDA, ARMARIO, CASA, FARMACIA, CELEBRACIONES
+// ======================================================
+function renderComida(){
+  document.getElementById('lista-comida').innerHTML = COMIDAS.map(c =>
+    `<button class="item-btn" onclick="darComida('${c.id}')"><span>${c.ico} ${c.n}</span><span class="tag">${c.cost ? c.cost + '🪙' : 'Gratis'}</span></button>`
+  ).join('');
+}
+function darComida(id){
+  const c = COMIDAS.find(x => x.id === id);
+  if (!c) return;
+  if (DB.monedas < c.cost) { aviso('🪙 No te alcanzan las monedas'); beep(240, 0.12); return; }
+  DB.monedas -= c.cost;
+  const st = S();
+  st.hambre = clamp(st.hambre + c.hambre);
+  st.felicidad = clamp(st.felicidad + c.fel);
+  st.energia = clamp(st.energia + c.eng);
+  st.salud = clamp(st.salud + c.salud);
+  st.durmiendo = false;
+  ganarXP(8); guardarDB(); irA('v-main');
+  const a = document.getElementById('pet-actor');
+  a.classList.add('masticando');
+  for (let i = 0; i < 4; i++) {
+    const m = document.createElement('div');
+    m.className = 'fx-miga'; m.innerText = c.ico;
+    m.style.left = `${st.x + 10 + i*2}%`; m.style.top = `${st.y + 18}%`;
+    m.style.setProperty('--dx', `${(i-1.5)*14}px`);
+    document.getElementById('cuarto').appendChild(m);
+    setTimeout(() => m.remove(), 680);
+  }
+  setTimeout(() => a.classList.remove('masticando'), 950);
+  aviso(`${c.ico} ¡Ñam ñam! Qué rico`); beep(580, 0.08); vibrar(16);
+}
+
+let catRopa = 'cabeza';
+function abrirRopa(){ irA('v-ropa'); }
+function cambiarCatRopa(cat){
+  catRopa = cat;
+  document.querySelectorAll('#v-ropa .tab-ropa').forEach(t => t.classList.toggle('activo', t.dataset.cat === cat));
+  renderRopa();
+}
+function renderRopa(){
+  const st = S();
+  document.getElementById('grid-ropa').innerHTML = ROPA[catRopa].map(item => {
+    const key = `${catRopa}:${item.id}`;
+    const comp = item.cost === 0 || DB.compradosRopa.includes(key);
+    const puesto = (st.ropa?.[catRopa] || 'ninguno') === item.id;
+    return `<button class="card ${puesto ? 'activo' : ''}" onclick="usarRopa('${catRopa}','${item.id}',${item.cost})">
+      <span class="card-ico">${item.ico}</span><span>${item.n}</span>
+      <span class="tag">${puesto ? 'Puesto' : comp ? 'Usar' : item.cost + '🪙'}</span>
+    </button>`;
+  }).join('');
+}
+function usarRopa(cat, id, cost){
+  const key = `${cat}:${id}`;
+  if (cost > 0 && !DB.compradosRopa.includes(key)) {
+    if (DB.monedas < cost) { aviso('🪙 Faltan monedas'); return; }
+    DB.monedas -= cost; DB.compradosRopa.push(key);
+  }
+  S().ropa[cat] = id;
+  beep(640, 0.07); vibrar(10); guardarDB(); renderRopa(); renderUI();
+}
+function quitarTodaRopa(){ S().ropa = { cabeza:'ninguno', cara:'ninguno', cuerpo:'ninguno' }; aviso('🧹 Ropa quitada'); guardarDB(); renderRopa(); renderUI(); }
+
+let catCasa = 'pared';
+function cambiarCatCasa(cat){
+  catCasa = cat;
+  document.querySelectorAll('#v-casa .tab-ropa').forEach(t => t.classList.toggle('activo', t.dataset.cat === cat));
+  renderCasa();
+}
+function renderCasa(){
+  const c = S().casa;
+  document.getElementById('casa-head').innerText = `🏠 Casa · ${DB.monedas}🪙`;
+  document.getElementById('grid-casa').innerHTML = CASA_OPCIONES[catCasa].map(o => {
+    const key = `${catCasa}:${o.id}`;
+    const comp = o.cost === 0 || DB.compradosCasa.includes(key);
+    const act = c[catCasa] === o.id;
+    return `<button class="card ${act ? 'activo' : ''}" onclick="aplicarCasa('${catCasa}','${o.id}',${o.cost})">
+      <span class="card-ico">${o.ico}</span><span>${o.n}</span>
+      <span class="tag">${act ? 'Activo' : comp ? 'Usar' : o.cost + '🪙'}</span>
+    </button>`;
+  }).join('');
+}
+function aplicarCasa(cat, id, cost){
+  const key = `${cat}:${id}`;
+  if (cost > 0 && !DB.compradosCasa.includes(key)) {
+    if (DB.monedas < cost) { aviso('🪙 Faltan monedas'); return; }
+    DB.monedas -= cost; DB.compradosCasa.push(key);
+  }
+  S().casa[cat] = id;
+  beep(660, 0.07); vibrar(10); guardarDB(); renderCasa(); renderSala();
+}
+
+function renderMed(){
+  const st = S();
+  document.getElementById('med-diag').innerText = st.enfermo
+    ? `🤒 ${st.nombre} está enfermito (${Math.round(st.salud)}% salud).`
+    : `💚 ${st.nombre} está sano (${Math.round(st.salud)}% salud).`;
+}
+function curar(cost){
+  if (DB.monedas < cost) { aviso('🪙 Faltan monedas'); return; }
+  const st = S();
+  if (cost === 0) { aviso(st.enfermo ? '🩺 Necesita jarabe o vitamina' : '🩺 ¡Está muy bien!'); beep(520, 0.08); return; }
+  DB.monedas -= cost; st.enfermo = false;
+  st.salud = clamp(st.salud + (cost >= 25 ? 60 : 35));
+  st.felicidad = clamp(st.felicidad + 10);
+  ganarXP(8); guardarDB(); renderMed(); renderUI();
+  aviso('💊 ¡Mejoró muchísimo!'); beep(820, 0.1); vibrar(18);
+}
+
+function lanzarFX(tipo, cant = 16){
+  const layer = document.getElementById('fx-layer');
+  const pool = tipo === 'cumple' ? ['🎉','🎂','🎈','✨'] : tipo === 'navidad' ? ['❄️','🎄','⭐','🎁'] : ['🎆','✨','🥂','🌟'];
+  for (let i = 0; i < cant; i++) {
+    const el = document.createElement('div');
+    el.className = 'fx-item'; el.innerText = pool[i % pool.length];
+    el.style.left = `${Math.random() * 92}%`;
+    el.style.animationDelay = `${Math.random() * 1.4}s`;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 3800);
+  }
+}
+function renderFiesta(){
+  const hoy = new Date(), st = S();
+  const esCumple = hoy.getDate() === st.cumpleDia && hoy.getMonth() === st.cumpleMes;
+  const esNav = hoy.getMonth() === 11 && hoy.getDate() >= 24 && hoy.getDate() <= 25;
+  const esAN = (hoy.getMonth() === 11 && hoy.getDate() === 31) || (hoy.getMonth() === 0 && hoy.getDate() === 1);
+  document.getElementById('fiesta-hoy').innerText = esCumple ? `🎂 ¡Hoy es el cumple de ${st.nombre}!` : esNav ? '🎄 ¡Feliz Navidad!' : esAN ? '🎆 ¡Feliz Año Nuevo!' : `Hoy: ${hoy.getDate()} ${MESES[hoy.getMonth()]}`;
+}
+function celebrar(tipo){
+  DB.fiesta = tipo;
+  if (!tipo) { document.getElementById('fx-layer').innerHTML = ''; aviso('🧹 Sala despejada'); irA('v-main'); return; }
+  const hoy = new Date(), st = S();
+  const evKey = `${hoy.toDateString()}_${st.id}_${tipo}`;
+  if (!DB.eventosUsados[evKey]) {
+    DB.eventosUsados[evKey] = true;
+    DB.monedas += 50;
+    aviso(`🎉 ¡+50🪙 regalo de ${tipo}!`);
+  } else {
+    aviso(`🎉 ¡Modo ${tipo}!`);
+  }
+  st.felicidad = clamp(st.felicidad + 12);
+  ganarXP(10); lanzarFX(tipo, 22); beep(880, 0.12); vibrar(20);
+  guardarDB(); irA('v-main');
+}
+
+// ======================================================
+// FAMILIA, GENÉTICA MIXTA, HUEVO (20s), INDEPENDENCIA
+// ======================================================
+let bebePendiente = null, mudanzaId = null, mudanzaEstilo = 'celeste';
+function renderFamilia(){
+  const st = S();
+  const invList = getInvitados(st.id);
+  const hijosEnCasa = DB.mascotas.filter(m => m.padres && !m.independizado);
+  let html = `<div class="fam-box"><b>${ESPECIES[st.especie].ico} ${st.nombre}</b> · ${infoEtapa(st).n} (${st.edad}a)<br>🧬 ${st.gen?.resumen || 'Puro'}</div>`;
+
+  if (invList.length > 0) {
+    html += `<button class="item-btn" style="width:100%;justify-content:center;margin-bottom:4px" onclick="despedirATodos()">🧹 Despedir a todos (${invList.length})</button>`;
+  }
+
+  // Pareja actual (vive en su propia casa, requiere invitación explícita)
+  if (st.parejaId) {
+    const par = DB.mascotas.find(m => m.id === st.parejaId) || VECINOS_NPC.find(a => a.id === st.parejaId);
+    if (par) {
+      const parInv = estaInvitado(par.id, st.id);
+      const esPropia = DB.mascotas.some(m => m.id === par.id);
+      html += `<div class="hijo-card">
+        <div class="hijo-top"><span>${ESPECIES[par.especie].ico} Pareja: <b>${par.nombre}</b></span><span class="tag">${parInv ? 'En casa' : 'En su casa'}</span></div>
+        <div class="hijo-acts">
+          <button class="btn-salir" onclick="${parInv ? `despedirDeCasa('${par.id}');renderFamilia();renderSala()` : `invitarACasa('${par.id}');aviso('☎️ ¡${par.nombre} vino de visita!');renderFamilia();renderSala()`}">${parInv ? '👋 Despedir' : '☎️ Invitar'}</button>
+          ${esPropia ? `<button class="btn-salir" onclick="cambiarMascota('${par.id}')">🚪 Su casa</button>` : ''}
+        </div>
+      </div>`;
+    }
+  }
+
+  if (DB.embarazo) {
+    const rest = Math.max(0, Math.ceil((DB.embarazo.listoEn - Date.now()) / 1000));
+    html += `<div class="fam-box">🤰 <b>¡Esperando huevo!</b> (${rest}s)</div>`;
+  } else if (DB.huevo) {
+    html += `<div class="fam-box">🥚 <b>¡Huevo en casa!</b> (${DB.huevo.toques}/${DB.huevo.max})<br><button class="btn-salir" style="margin-top:4px" onclick="irA('v-main')">Ir a tocarlo</button></div>`;
+  } else if (puedePareja(st) && hijosEnCasa.length < 3) {
+    if (st.parejaId) {
+      const parInv = estaInvitado(st.parejaId, st.id);
+      html += parInv
+        ? `<button class="item-btn" style="width:100%;justify-content:center;margin:4px 0" onclick="iniciarEmbarazo('${st.parejaId}')">🥚 Tener hijito (20s · 15🪙)</button>`
+        : `<div class="fam-box">☎️ Invita a tu pareja para tener un hijito</div>`;
+    } else {
+      html += `<div class="sec-tit">💕 Elegir pareja (cada uno en su casa)</div><div class="grid-2">`;
+      const cand = [
+        ...DB.mascotas.filter(m => m.id !== st.id && puedePareja(m)).map(m => ({ id:m.id, nombre:m.nombre, especie:m.especie })),
+        ...VECINOS_NPC.map(a => ({ id:a.id, nombre:a.nombre, especie:a.especie }))
+      ];
+      html += cand.map(c => `<button class="card" onclick="formarPareja('${c.id}')"><span class="card-ico">${ESPECIES[c.especie].ico}</span><span>${c.nombre}</span><span class="tag">💕 Pareja</span></button>`).join('') + `</div>`;
+    }
+  }
+
+  const hijos = DB.mascotas.filter(m => m.padres);
+  html += `<div class="sec-tit">👶 Hijos (${hijosEnCasa.length}/3 en casa)</div>`;
+  if (!hijos.length) html += `<div style="font-size:.58rem;opacity:.75;padding:6px">Aún no tienes hijos.</div>`;
+  html += hijos.map(h => {
+    const et = infoEtapa(h), pct = Math.min(100, Math.round((h.edad / EDAD_ADULTO) * 100));
+    const hInv = estaInvitado(h.id, st.id);
+    return `<div class="hijo-card">
+      <div class="hijo-top"><span>${ESPECIES[h.especie].ico} <b>${h.nombre}</b> · ${et.ico} ${et.n} (${h.edad}a)</span><span class="tag">${h.independizado ? '🏡 Su casa' : hInv ? 'Paseando' : '🧸 Cuarto'}</span></div>
+      <div class="hijo-gen">🧬 ${h.gen?.resumen || ''}</div>
+      <div class="edad-bar"><div class="edad-fill" style="width:${pct}%"></div></div>
+      <div class="hijo-acts">
+        <button class="btn-salir" onclick="${hInv ? `despedirDeCasa('${h.id}');renderFamilia();renderSala()` : `invitarACasa('${h.id}');aviso('☎️ ¡${h.nombre} vino a pasear!');renderFamilia();renderSala()`}">${h.independizado ? (hInv ? '👋 Despedir' : '☎️ Invitar') : (hInv ? '🏠 Al cuarto' : '☎️ Invitar a pasear')}</button>
+        <button class="btn-salir" onclick="cambiarMascota('${h.id}')">${h.independizado ? '🚪 Su casa' : '🎮 Usar'}</button>
+        ${h.edad < EDAD_ADULTO ? `<button class="btn-salir" onclick="crecerHijo('${h.id}')">🎂 +1a</button>` : ''}
+        ${puedeIndependizarse(h) ? `<button class="btn-salir btn-indep" onclick="abrirMudanza('${h.id}')">🚚 ¡Se independiza!</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('familia-contenido').innerHTML = html;
+}
+function formarPareja(parejaId){
+  const st = S();
+  st.parejaId = parejaId;
+  const esPropia = DB.mascotas.find(m => m.id === parejaId);
+  if (esPropia) esPropia.parejaId = st.id;
+  guardarDB();
+  aviso('💕 ¡Son pareja! Cada uno vive en su casa (usa Invitar cuando quieras que venga)');
+  beep(740, 0.12);
+  renderFamilia();
+}
+function iniciarEmbarazo(parejaId){
+  if (DB.monedas < 15) { aviso('🪙 Necesitas 15🪙'); beep(240, 0.1); return; }
+  DB.monedas -= 15;
+  DB.embarazo = { padre1: S().id, padre2: parejaId, listoEn: Date.now() + 20000 };
+  guardarDB(); aviso('💕 ¡Huevo en camino! (20s)'); beep(740, 0.12); renderFamilia();
+}
+function tocarHuevo(){
+  if (!DB.huevo) return;
+  DB.huevo.toques++;
+  beep(500 + DB.huevo.toques * 80, 0.08); vibrar(16);
+  if (DB.huevo.toques >= DB.huevo.max) {
+    const p1 = DB.mascotas.find(m => m.id === DB.huevo.padre1) || S();
+    const p2 = DB.mascotas.find(m => m.id === DB.huevo.padre2) || VECINOS_NPC.find(a => a.id === DB.huevo.padre2) || VECINOS_NPC[0];
+    const g1 = p1.gen || genBase(p1.especie), g2 = p2.gen || genBase(p2.especie);
+    const espHijo = Math.random() < 0.5 ? p1.especie : p2.especie;
+    const orejasH = Math.random() < 0.5 ? (g1.orejas || p1.especie) : (g2.orejas || p2.especie);
+    const colaH = Math.random() < 0.5 ? (g1.cola || p1.especie) : (g2.cola || p2.especie);
+    const marcasSet = new Set([...(g1.marcas || []), ...(g2.marcas || [])]);
+    const hoy = new Date();
+    bebePendiente = crearPetDefault({
+      nombre: 'Bebé',
+      especie: espHijo,
+      edad: 0,
+      cumpleDia: hoy.getDate(),
+      cumpleMes: hoy.getMonth(),
+      sala: 'cuarto_bebe',
+      padres: [p1.nombre, p2.nombre],
+      gen: {
+        orejas: orejasH,
+        cola: colaH,
+        color: mezclarHex(g1.color, g2.color),
+        panza: mezclarHex(g1.panza || '#fff', g2.panza || '#fff'),
+        orejaIzq: g1.orejaIzq || g1.color,
+        orejaDer: g2.orejaDer || g2.color,
+        colaColor: g2.colaColor || g2.color,
+        nariz: mezclarHex(g1.nariz || '#ff758f', g2.nariz || '#ff758f'),
+        ojo: Math.random() < 0.5 ? (g1.ojo || '#222') : (g2.ojo || '#222'),
+        mejilla: Math.random() < 0.5 ? (g1.mejilla || '#ff9eb5') : (g2.mejilla || '#ff9eb5'),
+        mancha1: g1.color,
+        mancha2: g2.color,
+        marcas: [...marcasSet],
+        resumen: `Hijo de ${p1.nombre}+${p2.nombre} · Orejas ${ESPECIES[orejasH].n}, cola ${ESPECIES[colaH].n}`
+      }
+    });
+    DB.huevo = null;
+    document.getElementById('nacer-ico').innerHTML = petSvgInner(bebePendiente, { mini:true });
+    document.getElementById('nacer-txt').innerText = `¡Es un bebé ${ESPECIES[espHijo].n}!`;
+    document.getElementById('nacer-gen').innerText = bebePendiente.gen.resumen;
+    document.getElementById('nacer-nombre').value = '';
+    lanzarFX('cumple', 20); guardarDB(); irA('v-nacer');
+  } else {
+    guardarDB(); renderSala();
+  }
+}
+function nacerBebe(cancelado){
+  if (bebePendiente) {
+    const val = document.getElementById('nacer-nombre').value.trim();
+    bebePendiente.nombre = (!cancelado && val) ? val : 'Pipi';
+    bebePendiente.nombreOrig = bebePendiente.nombre;
+    DB.mascotas.push(bebePendiente);
+    bebePendiente = null;
+    guardarDB();
+  }
+  irA('v-familia');
+}
+function crecerHijo(id){
+  const h = DB.mascotas.find(x => x.id === id);
+  if (!h) return;
+  h.edad = Math.min(EDAD_ADULTO, h.edad + 1);
+  aviso(`🎂 ¡${h.nombre} cumplió ${h.edad} años!`);
+  beep(780, 0.1); vibrar(14); guardarDB(); renderFamilia();
+}
+function abrirMudanza(id){
+  mudanzaId = id; mudanzaEstilo = 'celeste';
+  const h = DB.mascotas.find(x => x.id === id);
+  document.getElementById('mudanza-txt').innerText = `¡${h.nombre} ya es adulto y se muda!`;
+  document.getElementById('mudanza-estilos').innerHTML = ESTILOS_MUDANZA.map(e =>
+    `<button class="card ${mudanzaEstilo===e.id?'activo':''}" onclick="mudanzaEstilo='${e.id}';abrirMudanza('${id}')"><span class="card-ico">${e.ico}</span><span>${e.n}</span></button>`
+  ).join('');
+  irA('v-mudanza');
+}
+function confirmarIndependizarse(){
+  const h = DB.mascotas.find(x => x.id === mudanzaId);
+  const est = ESTILOS_MUDANZA.find(e => e.id === mudanzaEstilo) || ESTILOS_MUDANZA[0];
+  if (!h) return;
+  h.independizado = true;
+  h.casa = Object.assign({}, est.casa);
+  DB.monedas += 20;
+  lanzarFX('cumple', 18); beep(860, 0.14); vibrar(20);
+  aviso(`🏡 ¡${h.nombre} se mudó! +20🪙`);
+  guardarDB(); irA('v-familia');
+}
+
+// ======================================================
+// AMIGOS (Vecinos + otras mascotas + hijos independizados)
+// ======================================================
+function renderAmigos(){
+  const st = S();
+  const invList = getInvitados(st.id);
+  const otras = DB.mascotas.filter(m => m.id !== st.id && !(m.padres && !m.independizado));
+  const lista = [...VECINOS_NPC, ...otras];
+  let html = '';
+  if (invList.length > 0) {
+    html += `<button class="card" style="grid-column:span 2;min-height:42px" onclick="despedirATodos()"><span>🧹 Despedir a todos (${invList.length})</span></button>`;
+  }
+  html += lista.map(a => {
+    const inv = estaInvitado(a.id, st.id);
+    return `<button class="card ${inv ? 'activo' : ''}" onclick="toggleAmigo('${a.id}')">
+      <div class="mini-avatar">${petSvgInner({ especie:a.especie, gen:a.gen || genBase(a.especie) }, { mini:true })}</div>
+      <span>${a.nombre}</span><span class="tag">${inv ? '👋 Despedir' : '☎️ Invitar'}</span>
+    </button>`;
+  }).join('');
+  document.getElementById('grid-amigos').innerHTML = html;
+}
+function toggleAmigo(id){
+  const st = S();
+  if (estaInvitado(id, st.id)) {
+    despedirDeCasa(id, st.id);
+    aviso('👋 Se fue a su casa');
+  } else {
+    if (getInvitados(st.id).length >= 3) { aviso('Máx. 3 invitados a la vez'); return; }
+    invitarACasa(id, st.id);
+    aviso('☎️ ¡Vino de visita!');
+  }
+  beep(620, 0.07); renderAmigos(); renderSala();
+}
+function toggleAmigo(id){
+  const i = DB.amigosEnSala.findIndex(x => x.id === id);
+  if (i >= 0) DB.amigosEnSala.splice(i, 1);
+  else DB.amigosEnSala.push({ id, sala: salaActual });
+  beep(620, 0.07); guardarDB(); renderAmigos(); renderSala();
+}
+
+// ======================================================
+// GESTOR DE MASCOTAS
+// ======================================================
+let espNueva = 'perro', borrarId = null, editPetId = null;
+function llenarSelectsFecha(idDia, idMes, dVal = 1, mVal = 0){
+  document.getElementById(idDia).innerHTML = Array.from({ length:31 }, (_, i) => `<option value="${i+1}" ${i+1===dVal?'selected':''}>${i+1}</option>`).join('');
+  document.getElementById(idMes).innerHTML = MESES.map((m, i) => `<option value="${i}" ${i===mVal?'selected':''}>${m}</option>`).join('');
+}
+function renderPets(){
+  document.getElementById('grid-pets').innerHTML = DB.mascotas.map(m =>
+    `<button class="card ${m.id === DB.activaId ? 'activo' : ''}" onclick="cambiarMascota('${m.id}')">
+      <span class="mini-del" onclick="event.stopPropagation();pedirBorrarPet('${m.id}')">🗑️</span>
+      <span class="mini-edit" onclick="event.stopPropagation();abrirEditarNombre('${m.id}')">✏️</span>
+      <div class="mini-avatar">${petSvgInner(m, { mini:true })}</div>
+      <span>${m.nombre}</span><span class="tag">${infoEtapa(m).n} · ${m.edad}a</span>
+    </button>`
+  ).join('') + `<button class="card" onclick="abrirNuevoPet()"><span class="card-ico">➕</span><span>Adoptar</span></button>`;
+}
+function cambiarMascota(id){
+  DB.activaId = id;
+  const st = S();
+  salaActual = MAPA[st.sala] ? st.sala : 'habitacion';
+  DB.salaVista = salaActual;
+  invitadosPorCasa[id] = []; // Al entrar a otra casa, nadie aparece sin invitación
+  guardarDB(); irA('v-main'); beep(640, 0.08);
+}
+function abrirNuevoPet(){
+  document.getElementById('grid-especies').innerHTML = Object.entries(ESPECIES).map(([k, v]) =>
+    `<button class="card ${espNueva===k?'activo':''}" onclick="espNueva='${k}';abrirNuevoPet()"><span class="card-ico">${v.ico}</span><span>${v.n}</span></button>`
+  ).join('');
+  const hoy = new Date();
+  llenarSelectsFecha('nuevo-dia', 'nuevo-mes', hoy.getDate(), hoy.getMonth());
+  irA('v-nuevo');
+}
+function crearNuevoPet(){
+  const nom = document.getElementById('nuevo-nombre').value.trim() || ESPECIES[espNueva].n;
+  const d = +document.getElementById('nuevo-dia').value, m = +document.getElementById('nuevo-mes').value;
+  const np = crearPetDefault({ nombre:nom, nombreOrig:nom, especie:espNueva, cumpleDia:d, cumpleMes:m, edad:EDAD_ADULTO });
+  DB.mascotas.push(np); DB.activaId = np.id; salaActual = 'habitacion'; DB.salaVista = 'habitacion';
+  document.getElementById('nuevo-nombre').value = '';
+  guardarDB(); aviso(`🎉 ¡Bienvenido, ${nom}!`); irA('v-main');
+}
+function pedirBorrarPet(id){
+  if (DB.mascotas.length <= 1) { aviso('Debes tener al menos 1 mascota'); return; }
+  borrarId = id;
+  const m = DB.mascotas.find(x => x.id === id);
+  document.getElementById('borrar-ico').innerText = ESPECIES[m.especie].ico;
+  document.getElementById('borrar-txt').innerText = `¿Seguro que quieres borrar a ${m.nombre}?`;
+  irA('v-borrar');
+}
+function confirmarBorrarPet(){
+  DB.mascotas = DB.mascotas.filter(x => x.id !== borrarId);
+  if (DB.activaId === borrarId) DB.activaId = DB.mascotas[0].id;
+  guardarDB(); irA('v-pets');
+}
+function abrirEditarNombre(id){
+  editPetId = id || DB.activaId;
+  const m = DB.mascotas.find(x => x.id === editPetId) || S();
+  document.getElementById('edit-info').innerText = `${ESPECIES[m.especie].ico} Editando a ${m.nombre}`;
+  document.getElementById('input-nombre').value = m.nombre;
+  llenarSelectsFecha('sel-dia', 'sel-mes', m.cumpleDia, m.cumpleMes);
+  irA('v-nombre');
+}
+function guardarNombre(){
+  const m = DB.mascotas.find(x => x.id === editPetId) || S();
+  const val = document.getElementById('input-nombre').value.trim();
+  if (val) m.nombre = val;
+  m.cumpleDia = +document.getElementById('sel-dia').value;
+  m.cumpleMes = +document.getElementById('sel-mes').value;
+  guardarDB(); aviso('✅ Guardado'); irA('v-main');
+}
+function resetNombre(){
+  const m = DB.mascotas.find(x => x.id === editPetId) || S();
+  document.getElementById('input-nombre').value = m.nombreOrig || ESPECIES[m.especie].n;
+}
+
+// ======================================================
+// BAÑO TÁCTIL 4 FASES
+// ======================================================
+const BANO_FASES = [
+  { t:'jabon',  n:'1/4 Jabón',  part:'🫧' },
+  { t:'ducha',  n:'2/4 Ducha',  part:'💧' },
+  { t:'toalla', n:'3/4 Secar',  part:'✨' },
+  { t:'peinar', n:'4/4 Peinar', part:'🌟' }
+];
+let banoFase = 0, banoProg = 0, banoFrotando = false, banoUlt = { x:0, y:0 };
+function abrirBano(){
+  banoFase = 0; banoProg = 0;
+  document.getElementById('bano-pet-wrap').innerHTML = petSvgInner(S(), { mini:true });
+  actualizarBanoUI();
+  irA('v-bano');
+}
+function actualizarBanoUI(){
+  const f = BANO_FASES[banoFase] || BANO_FASES[3];
+  document.getElementById('bano-txt').innerText = `${f.n} (${Math.round(banoProg)}%)`;
+  document.getElementById('bano-bar').style.width = `${banoProg}%`;
+  document.getElementById('bano-chorro').classList.toggle('on', f.t === 'ducha' && banoFrotando);
+  document.getElementById('bano-espuma').style.opacity = f.t === 'jabon' ? (banoProg / 100) : f.t === 'ducha' ? Math.max(0, 1 - banoProg / 100) : 0;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('activo', b.dataset.t === f.t));
+}
+document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click', () => {
+  const idx = BANO_FASES.findIndex(x => x.t === b.dataset.t);
+  if (idx >= 0) { banoFase = idx; banoProg = 0; actualizarBanoUI(); beep(520, 0.05); }
+}));
+(function initBanoTouch(){
+  const box = document.getElementById('bano-box');
+  box.addEventListener('pointerdown', e => {
+    banoFrotando = true; banoUlt = { x: e.clientX, y: e.clientY };
+    try { box.setPointerCapture(e.pointerId); } catch(err) {}
+    actualizarBanoUI();
+  });
+  box.addEventListener('pointermove', e => {
+    if (!banoFrotando) return;
+    if (Math.hypot(e.clientX - banoUlt.x, e.clientY - banoUlt.y) < 8) return;
+    banoUlt = { x: e.clientX, y: e.clientY };
+    banoProg = Math.min(100, banoProg + 8);
+    const rect = box.getBoundingClientRect();
+    const p = document.createElement('div');
+    p.className = 'particula'; p.innerText = BANO_FASES[banoFase].part;
+    p.style.left = `${e.clientX - rect.left - 8}px`;
+    p.style.top = `${e.clientY - rect.top - 10}px`;
+    box.appendChild(p); setTimeout(() => p.remove(), 560);
+    if (banoProg >= 100) {
+      beep(780, 0.1); vibrar(18);
+      if (banoFase < 3) { banoFase++; banoProg = 0; aviso(`¡Listo! Sigue: ${BANO_FASES[banoFase].n}`); }
+      else {
+        const st = S();
+        st.higiene = 100; st.felicidad = clamp(st.felicidad + 12); DB.monedas += 8; ganarXP(14);
+        guardarDB(); aviso('✨ ¡Reluciente! +8🪙'); irA('v-main'); return;
+      }
+    }
+    actualizarBanoUI();
+  });
+  const fin = () => { banoFrotando = false; actualizarBanoUI(); };
+  box.addEventListener('pointerup', fin);
+  box.addEventListener('pointercancel', fin);
+})();
+
+// ======================================================
+// ARCADE: 10 MINIJUEGOS COMPLETOS (3 corazones + pausa)
+// ======================================================
+const JUEGOS = [
+  { id:'salto',   n:'Salto',       ico:'🏃' },
+  { id:'snake',   n:'Serpiente',   ico:'🐍' },
+  { id:'topo',    n:'Topo',        ico:'🐹' },
+  { id:'premios', n:'Premios',     ico:'🎁' },
+  { id:'memo',    n:'Memotest',    ico:'🃏' },
+  { id:'simon',   n:'Simón',       ico:'🎵' },
+  { id:'diana',   n:'Diana',       ico:'🎯' },
+  { id:'calculo', n:'Cálculo',     ico:'➕' },
+  { id:'mayor',   n:'Mayor/Menor', ico:'🔢' },
+  { id:'ppt',     n:'PPT',         ico:'✂️' }
+];
+let jTimer = null, jTimer2 = null, jPausado = false, jActivo = null, jPuntos = 0, jVidas = 3;
+function abrirJuegos(){
+  detenerJuego();
+  document.getElementById('juegos-head').innerText = '🎮 Arcade (10)';
+  document.getElementById('btn-pausa-top').classList.add('oculto');
+  document.getElementById('menu-juegos').classList.remove('oculto');
+  document.getElementById('area-juego').classList.add('oculto');
+  document.getElementById('menu-juegos').innerHTML = JUEGOS.map(j =>
+    `<button class="card" onclick="iniciarJuego('${j.id}')"><span class="card-ico">${j.ico}</span><span>${j.n}</span></button>`
+  ).join('');
+  irA('v-juegos');
+}
+function salirDeJuegos(){ detenerJuego(); irA('v-main'); }
+function detenerJuego(){ clearInterval(jTimer); clearInterval(jTimer2); jTimer = null; jTimer2 = null; jPausado = false; jActivo = null; }
+function togglePausaJuego(){
+  if (!jActivo) return;
+  jPausado = !jPausado;
+  document.getElementById('btn-pausa-top').innerText = jPausado ? '▶️ Seguir' : '⏸️ Pausa';
+}
+const corTxt = v => '❤️'.repeat(Math.max(0, v)) + '🖤'.repeat(Math.max(0, 3 - v));
+function terminarJuego(pts){
+  detenerJuego();
+  const coins = Math.max(4, Math.min(30, Math.round(pts * 1.5)));
+  DB.monedas += coins;
+  const st = S(); st.felicidad = clamp(st.felicidad + 12); st.energia = clamp(st.energia - 6);
+  ganarXP(10 + pts); guardarDB();
+  document.getElementById('btn-pausa-top').classList.add('oculto');
+  document.getElementById('area-juego').innerHTML = `<div class="pause-box"><div style="font-size:2rem">🏆</div><div>Puntos: <b>${pts}</b></div><div>Ganaste <b>+${coins}🪙</b></div><button class="btn-j on" style="width:150px;height:40px;font-size:.7rem" onclick="abrirJuegos()">🎮 Otros juegos</button></div>`;
+  beep(880, 0.14); vibrar(24);
+}
+function iniciarJuego(id){
+  detenerJuego(); jActivo = id; jPuntos = 0; jVidas = 3; jPausado = false;
+  document.getElementById('menu-juegos').classList.add('oculto');
+  document.getElementById('area-juego').classList.remove('oculto');
+  document.getElementById('btn-pausa-top').classList.remove('oculto');
+  document.getElementById('btn-pausa-top').innerText = '⏸️ Pausa';
+  document.getElementById('juegos-head').innerText = JUEGOS.find(x => x.id === id).ico + ' ' + JUEGOS.find(x => x.id === id).n;
+  const area = document.getElementById('area-juego');
+  if (id === 'salto') jugarSalto(area);
+  if (id === 'snake') jugarSnake(area);
+  if (id === 'topo') jugarTopo(area);
+  if (id === 'premios') jugarPremios(area);
+  if (id === 'memo') jugarMemo(area);
+  if (id === 'simon') jugarSimon(area);
+  if (id === 'diana') jugarDiana(area);
+  if (id === 'calculo') jugarCalculo(area);
+  if (id === 'mayor') jugarMayor(area);
+  if (id === 'ppt') jugarPPT(area);
+}
+
+function jugarSalto(area){
+  let aire = false, ox = 100;
+  area.innerHTML = `<div class="j-top"><span id="js-pts">⭐ 0</span><span id="js-v">${corTxt(jVidas)}</span></div><div class="pista" id="js-pista"><div class="runner" id="js-r">${ESPECIES[S().especie].ico}</div><div class="obs" id="js-o">🌵</div></div><div style="font-size:.6rem">Toca la pista para saltar</div>`;
+  document.getElementById('js-pista').addEventListener('pointerdown', () => {
+    if (jPausado || aire) return;
+    aire = true; const r = document.getElementById('js-r');
+    r.classList.add('aire'); beep(620, 0.06); vibrar(10);
+    setTimeout(() => { r.classList.remove('aire'); aire = false; }, 430);
+  });
+  jTimer = setInterval(() => {
+    if (jPausado) return;
+    ox -= 4.2; const o = document.getElementById('js-o');
+    if (ox < -12) { ox = 104; jPuntos++; document.getElementById('js-pts').innerText = `⭐ ${jPuntos}`; }
+    o.style.right = `${100 - ox}%`;
+    if (ox > 8 && ox < 20 && !aire) {
+      jVidas--; ox = 104; beep(220, 0.12); vibrar(24);
+      document.getElementById('js-v').innerText = corTxt(jVidas);
+      if (jVidas <= 0) terminarJuego(jPuntos);
+    }
+  }, 45);
+}
+
+function jugarSnake(area){
+  const W = 12, H = 8;
+  let snk = [{x:5,y:4},{x:4,y:4}], dir = {x:1,y:0}, food = {x:9,y:4};
+  area.innerHTML = `<div class="j-top"><span id="sn-pts">⭐ 0</span><span>${corTxt(jVidas)}</span></div><div class="snake-grid" id="sn-g"></div><div class="fila"><button class="btn-j" data-d="0,-1">▲</button><button class="btn-j" data-d="-1,0">◀</button><button class="btn-j" data-d="0,1">▼</button><button class="btn-j" data-d="1,0">▶</button></div>`;
+  const setDir = (dx, dy) => { if (dx !== -dir.x || dy !== -dir.y) dir = {x:dx, y:dy}; };
+  area.querySelectorAll('[data-d]').forEach(b => b.addEventListener('pointerdown', () => {
+    const [dx, dy] = b.dataset.d.split(',').map(Number); setDir(dx, dy);
+  }));
+  const g = document.getElementById('sn-g');
+  let sx = 0, sy = 0;
+  g.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  g.addEventListener('pointerup', e => {
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.hypot(dx, dy) < 20) return;
+    if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+    else setDir(0, dy > 0 ? 1 : -1);
+  });
+  const dibujar = () => {
+    let h = '';
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const idx = snk.findIndex(s => s.x === x && s.y === y);
+      if (idx === 0) h += '<div class="snk-cell snk-head"></div>';
+      else if (idx > 0) h += '<div class="snk-cell snk-body"></div>';
+      else if (food.x === x && food.y === y) h += '<div class="snk-cell">🍎</div>';
+      else h += '<div class="snk-cell"></div>';
+    }
+    g.innerHTML = h;
+  };
+  dibujar();
+  jTimer = setInterval(() => {
+    if (jPausado) return;
+    const head = { x: snk[0].x + dir.x, y: snk[0].y + dir.y };
+    if (head.x < 0 || head.x >= W || head.y < 0 || head.y >= H || snk.some(s => s.x === head.x && s.y === head.y)) {
+      terminarJuego(jPuntos); return;
+    }
+    snk.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      jPuntos += 2; beep(780, 0.06); vibrar(10);
+      document.getElementById('sn-pts').innerText = `⭐ ${jPuntos}`;
+      food = { x: Math.floor(Math.random()*W), y: Math.floor(Math.random()*H) };
+    } else snk.pop();
+    dibujar();
+  }, 240);
+}
+
+function jugarTopo(area){
+  let t = 18, pos = -1;
+  area.innerHTML = `<div class="j-top"><span id="jt-pts">⭐ 0</span><span id="jt-t">⏱ ${t}s</span></div><div class="grid-3">${Array.from({length:9},(_,i)=>`<button class="celda" data-i="${i}"></button>`).join('')}</div>`;
+  const cells = area.querySelectorAll('.celda');
+  cells.forEach(c => c.addEventListener('pointerdown', () => {
+    if (jPausado) return;
+    if (+c.dataset.i === pos) { jPuntos++; pos = -1; c.innerText = '💥'; beep(740,0.06); vibrar(12); document.getElementById('jt-pts').innerText = `⭐ ${jPuntos}`; }
+  }));
+  jTimer = setInterval(() => {
+    if (jPausado) return;
+    cells.forEach(c => c.innerText = '');
+    pos = Math.floor(Math.random()*9); cells[pos].innerText = '🐹';
+  }, 750);
+  jTimer2 = setInterval(() => {
+    if (jPausado) return;
+    t--; document.getElementById('jt-t').innerText = `⏱ ${t}s`;
+    if (t <= 0) terminarJuego(jPuntos);
+  }, 1000);
+}
+
+function jugarPremios(area){
+  const dibujar = (msg = 'Elige una caja 🎁') => {
+    const win = Math.floor(Math.random()*3);
+    area.innerHTML = `<div class="j-top"><span>⭐ ${jPuntos}</span><span>${corTxt(jVidas)}</span></div><div style="font-size:.7rem">${msg}</div><div class="fila">${[0,1,2].map(i=>`<button class="btn-j" data-i="${i}">🎁</button>`).join('')}</div>`;
+    area.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => {
+      if (jPausado) return;
+      if (+b.dataset.i === win) { jPuntos += 3; beep(820,0.08); vibrar(14); dibujar('¡Encontraste la moneda! 🪙'); }
+      else { jVidas--; beep(240,0.1); vibrar(18); if (jVidas <= 0) terminarJuego(jPuntos); else dibujar('Estaba vacía 😅'); }
+    }));
+  };
+  dibujar();
+}
+
+function jugarMemo(area){
+  const syms = ['🍓','🍩','⭐','🎈'];
+  const deck = [...syms, ...syms].sort(() => Math.random() - 0.5);
+  let ab = [], ok = 0, blq = false;
+  area.innerHTML = `<div class="j-top"><span id="jm-pts">Parejas: 0/4</span><span>${corTxt(jVidas)}</span></div><div class="grid-4">${deck.map((s,i)=>`<button class="carta" data-i="${i}" data-s="${s}">?</button>`).join('')}</div>`;
+  area.querySelectorAll('.carta').forEach(c => c.addEventListener('click', () => {
+    if (jPausado || blq || c.classList.contains('abierta')) return;
+    c.classList.add('abierta'); c.innerText = c.dataset.s; ab.push(c); beep(540,0.05);
+    if (ab.length === 2) {
+      if (ab[0].dataset.s === ab[1].dataset.s) {
+        ok++; ab = []; document.getElementById('jm-pts').innerText = `Parejas: ${ok}/4`; beep(820,0.08);
+        if (ok === 4) setTimeout(() => terminarJuego(10), 300);
+      } else {
+        blq = true;
+        setTimeout(() => { ab.forEach(x => { x.classList.remove('abierta'); x.innerText = '?'; }); ab = []; blq = false; }, 550);
+      }
+    }
+  }));
+}
+
+function jugarSimon(area){
+  const cols = ['#ef5350','#42a5f5','#66bb6a','#ffca28'];
+  const icos = ['❤️','💙','💚','💛'];
+  let seq = [], user = [], bloqueo = true;
+  area.innerHTML = `<div class="j-top"><span id="sm-pts">Ronda: 0</span><span id="sm-st">Observa</span></div><div class="simon-grid">${cols.map((c,i)=>`<button class="simon-btn" style="background:${c}" data-i="${i}">${icos[i]}</button>`).join('')}</div>`;
+  const btns = area.querySelectorAll('.simon-btn');
+  const flash = (i) => { btns[i].classList.add('luz'); beep(380 + i*120, 0.12); setTimeout(() => btns[i].classList.remove('luz'), 260); };
+  const playSeq = () => {
+    bloqueo = true; user = [];
+    document.getElementById('sm-st').innerText = 'Observa...';
+    seq.push(Math.floor(Math.random()*4));
+    document.getElementById('sm-pts').innerText = `Ronda: ${seq.length}`;
+    seq.forEach((v, idx) => setTimeout(() => flash(v), 500 + idx * 450));
+    setTimeout(() => { bloqueo = false; const st = document.getElementById('sm-st'); if (st) st.innerText = 'Tu turno'; }, 550 + seq.length * 450);
+  };
+  btns.forEach(b => b.addEventListener('pointerdown', () => {
+    if (bloqueo || jPausado) return;
+    const i = +b.dataset.i; flash(i); user.push(i);
+    const pos = user.length - 1;
+    if (user[pos] !== seq[pos]) { terminarJuego(Math.max(1, (seq.length - 1) * 2)); return; }
+    if (user.length === seq.length) {
+      jPuntos += 2;
+      if (seq.length >= 6) terminarJuego(12);
+      else setTimeout(playSeq, 500);
+    }
+  }));
+  setTimeout(playSeq, 400);
+}
+
+function jugarDiana(area){
+  let pos = 0, dir = 1, tiros = 5;
+  area.innerHTML = `<div class="j-top"><span id="jd-pts">⭐ 0</span><span id="jd-t">🎯 ${tiros}</span></div><div class="diana-barra"><div class="diana-zona"></div><div class="diana-cursor" id="jd-c"></div></div><button class="btn-j on" id="jd-btn" style="width:150px;height:42px">🛑 FRENAR</button>`;
+  document.getElementById('jd-btn').addEventListener('pointerdown', () => {
+    if (jPausado) return;
+    tiros--;
+    if (pos >= 38 && pos <= 58) { jPuntos += 3; aviso('🎯 ¡Perfecto!'); beep(880, 0.09); vibrar(18); }
+    else { beep(300, 0.08); vibrar(10); }
+    document.getElementById('jd-pts').innerText = `⭐ ${jPuntos}`;
+    document.getElementById('jd-t').innerText = `🎯 ${tiros}`;
+    if (tiros <= 0) terminarJuego(jPuntos);
+  });
+  jTimer = setInterval(() => {
+    if (jPausado) return;
+    pos += dir * 4.5;
+    if (pos >= 96 || pos <= 0) dir *= -1;
+    document.getElementById('jd-c').style.left = `${pos}%`;
+  }, 30);
+}
+
+function jugarCalculo(area){
+  let t = 22;
+  const nueva = () => {
+    const a = 1 + Math.floor(Math.random()*9), b = 1 + Math.floor(Math.random()*9);
+    const sum = Math.random() < 0.5;
+    const res = sum ? a + b : a;
+    const preg = sum ? `${a} + ${b}` : `${a + b} - ${b}`;
+    const ops = [res, res + 1, Math.max(0, res - 2)].sort(() => Math.random() - 0.5);
+    area.innerHTML = `<div class="j-top"><span id="ca-pts">⭐ ${jPuntos}</span><span id="ca-t">⏱ ${t}s</span></div><div style="font-size:1.3rem;font-weight:900">${preg} = ?</div><div class="fila">${ops.map(o=>`<button class="btn-j" data-v="${o}">${o}</button>`).join('')}</div>`;
+    area.querySelectorAll('[data-v]').forEach(btn => btn.addEventListener('pointerdown', () => {
+      if (jPausado) return;
+      if (+btn.dataset.v === res) { jPuntos += 2; beep(780,0.06); vibrar(10); }
+      else { jVidas--; beep(240,0.1); if (jVidas <= 0) { terminarJuego(jPuntos); return; } }
+      nueva();
+    }));
+  };
+  nueva();
+  jTimer = setInterval(() => {
+    if (jPausado) return;
+    t--; const el = document.getElementById('ca-t'); if (el) el.innerText = `⏱ ${t}s`;
+    if (t <= 0) terminarJuego(jPuntos);
+  }, 1000);
+}
+
+function jugarMayor(area){
+  let actual = 1 + Math.floor(Math.random()*9);
+  const dibujar = (msg = '¿El próximo es?') => {
+    area.innerHTML = `<div class="j-top"><span>⭐ ${jPuntos}</span><span>${corTxt(jVidas)}</span></div><div style="font-size:1.6rem;font-weight:900">${actual}</div><div style="font-size:.62rem">${msg}</div><div class="fila"><button class="btn-j" id="my-b">⬇️ Menor</button><button class="btn-j" id="my-a">⬆️ Mayor</button></div>`;
+    const check = (esMayor) => {
+      const sig = 1 + Math.floor(Math.random()*9);
+      const ok = (esMayor && sig >= actual) || (!esMayor && sig <= actual);
+      actual = sig;
+      if (ok) { jPuntos += 2; beep(780,0.07); vibrar(10); dibujar(`¡Salió ${sig}! Bien`); }
+      else { jVidas--; beep(240,0.1); vibrar(16); if (jVidas <= 0) terminarJuego(jPuntos); else dibujar(`Salió ${sig}...`); }
+    };
+    document.getElementById('my-b').onclick = () => check(false);
+    document.getElementById('my-a').onclick = () => check(true);
+  };
+  dibujar();
+}
+
+function jugarPPT(area){
+  let yo = 0, ia = 0;
+  const ops = ['✊','✋','✌️'];
+  const pintar = (msg = '¡Elige!') => {
+    area.innerHTML = `<div class="j-top"><span>Tú: ${yo}</span><span>IA: ${ia}</span></div><div style="font-size:.72rem;padding:6px">${msg}</div><div class="fila">${ops.map((o,i)=>`<button class="btn-j" data-i="${i}">${o}</button>`).join('')}</div>`;
+    area.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => {
+      const u = +b.dataset.i, c = Math.floor(Math.random()*3);
+      let m = `Tú ${ops[u]} vs IA ${ops[c]} · `;
+      if (u === c) m += 'Empate';
+      else if ((u+1)%3 === c) { ia++; m += 'Punto IA'; beep(300,0.08); }
+      else { yo++; m += '¡Punto!'; beep(780,0.08); vibrar(12); }
+      if (yo >= 2) terminarJuego(8);
+      else if (ia >= 2) terminarJuego(2);
+      else pintar(m);
+    }));
+  };
+  pintar();
+}
+
+// ======================================================
+// EVENTOS DE CABECERA Y CICLO DE VIDA
+// ======================================================
+document.getElementById('btn-med').addEventListener('click', () => irA('v-med'));
+document.getElementById('btn-fiesta').addEventListener('click', () => irA('v-fiesta'));
+document.getElementById('btn-familia').addEventListener('click', () => irA('v-familia'));
+document.getElementById('btn-amigos').addEventListener('click', () => irA('v-amigos'));
+document.getElementById('btn-casa').addEventListener('click', () => irA('v-casa'));
+document.getElementById('btn-pets').addEventListener('click', () => irA('v-pets'));
+document.getElementById('chip-nombre').addEventListener('click', () => abrirEditarNombre(DB.activaId));
+
+// Revisar embarazo y crecimiento cada 12s
+setInterval(() => {
+  if (DB.embarazo && Date.now() >= DB.embarazo.listoEn) {
+    DB.huevo = { padre1: DB.embarazo.padre1, padre2: DB.embarazo.padre2, toques: 0, max: 5 };
+    DB.embarazo = null;
+    aviso('🥚 ¡Llegó el huevo! Tócalo 5 veces');
+    beep(820, 0.12);
+    guardarDB();
+    if (vistaActual === 'v-main') renderSala();
+    if (vistaActual === 'v-familia') renderFamilia();
+  }
+  DB.mascotas.forEach(m => {
+    if (m.padres && !m.independizado && m.edad < EDAD_ADULTO) m.edad += 1;
+  });
+  guardarDB();
+  if (vistaActual === 'v-familia') renderFamilia();
+}, 12000);
+
+// Ciclo de necesidades, cacas y Zzz
+setInterval(() => {
+  const st = S();
+  if (st.durmiendo) {
+    st.energia = clamp(st.energia + 5);
+    st.salud = clamp(st.salud + 1);
+    if (vistaActual === 'v-main' && st.sala === salaActual) {
+      const z = document.createElement('div');
+      z.className = 'fx-zzz'; z.innerText = 'Zzz';
+      z.style.left = `${st.x + 14}%`; z.style.top = `${st.y}%`;
+      document.getElementById('cuarto').appendChild(z);
+      setTimeout(() => z.remove(), 1800);
+    }
+  } else {
+    st.hambre = clamp(st.hambre - 1.2);
+    st.energia = clamp(st.energia - 0.8);
+    st.higiene = clamp(st.higiene - 0.6);
+    if (st.hambre < 20 || st.higiene < 20) st.salud = clamp(st.salud - 1.5);
+    if (st.salud < 40) st.enfermo = true;
+    if (Math.random() < 0.08 && DB.cacas.length < 3) {
+      DB.cacas.push({ id:'c'+Date.now(), sala:st.sala, x: 14 + Math.random()*68, y: 66 + Math.random()*14 });
+    }
+  }
+  if (vistaActual === 'v-main') { renderBarras(); renderSala(); }
+  guardarDB();
+}, 4000);
+
+setInterval(() => {
+  climaActual = CLIMAS[Math.floor(Math.random() * CLIMAS.length)];
+  if (vistaActual === 'v-main') renderSala();
+}, 90000);
+
+setInterval(() => {
+  if (vistaActual !== 'v-main') return;
+  const amb = infoAmbiente();
+  const cuarto = document.getElementById('cuarto');
+  if (climaActual === 'lluvia' && MAPA[salaActual]?.ext) {
+    const g = document.createElement('div');
+    g.className = 'fx-lluvia'; g.style.left = `${Math.random()*95}%`; g.style.top = '0px';
+    cuarto.appendChild(g); setTimeout(() => g.remove(), 600);
+  } else if (amb.momento === 'noche' && MAPA[salaActual]?.ext) {
+    const l = document.createElement('div');
+    l.className = 'fx-luciernaga'; l.style.left = `${10+Math.random()*80}%`; l.style.top = `${20+Math.random()*65}%`;
+    cuarto.appendChild(l); setTimeout(() => l.remove(), 2900);
+  }
+}, 450);
+
+// ======================================================
+// INICIALIZACIÓN LIMPIA E INMEDIATA
+// ======================================================
+function init(){
+  renderSala();
+  renderUI();
+}
+init();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+}
+</script>
+</body>
+</html>
